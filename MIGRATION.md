@@ -9,8 +9,8 @@ The site is moving from static HTML to **Next.js (App Router) + React + TypeScri
 | 1 | Homepage | done |
 | 2 | Content pages: About, Team, FAQ, Catalogues, Coming soon, Newsletter, Publishing guidelines, Contact, Publish with us, Report an issue, Work with us, the 5 policy pages | done |
 | 3 | Listing pages: Books, Authors, Categories, Collections, Publications, E-books, Events | done |
-| 4 | Detail pages: Book, Author, Imprint, E-book, Event, Event registration | next |
-| 5 | Cart and account: Checkout, Order, Track, Gift cards, Account, the 5 auth pages | |
+| 4 | Detail pages: Book, Author, Imprint, E-book, Event, Event registration | done |
+| 5 | Cart and account: Checkout, Order, Track, Gift cards, Account, the 5 auth pages | next |
 | 6 | Offers (Kitab Teras), the shared phone menu / cart / All Books scripts in React, 404 | |
 
 ## Where things are

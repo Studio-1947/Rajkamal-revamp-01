@@ -6,6 +6,8 @@ interface RKStoreApi {
   isWished(id: string): boolean;
   openCart(full?: boolean): void;
   toast(message: string): void;
+  /** native share sheet where there is one, otherwise copies the link */
+  share(data: { title?: string; text?: string; url?: string }): void;
   refresh(): void;
 }
 

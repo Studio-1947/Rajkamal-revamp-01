@@ -69,3 +69,19 @@ export function sortList(list: EbookItem[], sort: string) {
 }
 
 export const ebookHref = (id: string) => `/ebooks/ebook/?id=${encodeURIComponent(id)}`;
+
+/** An e-book as its own page shows it (src/lib/ebooks.ts getEbookPage). */
+export interface EbookDetail extends EbookItem {
+  /** product slug on rajkamalprakashan.com (the listing the details come from) */
+  src: string;
+  isbn: string;
+  pages: number;
+  pub: string;
+  ed: string;
+  kindle: string;
+  google: string;
+  /** product slug of the print edition, or null */
+  print: string | null;
+  /** description paragraphs */
+  desc: string[];
+}

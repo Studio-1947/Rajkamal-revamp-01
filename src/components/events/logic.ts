@@ -41,3 +41,40 @@ export function statusAt(e: { start: string; end: string }, now: Date): EventSta
 
 export const eventHref = (id: string) => `/events/event/?id=${encodeURIComponent(id)}`;
 export const registerHref = (id: string) => `/events/register/?id=${encodeURIComponent(id)}`;
+
+/** An event as its own page and the registration page show it (src/lib/events.ts getEventDetail). */
+export interface EventDetail {
+  id: string;
+  title: string;
+  sub: string;
+  /** description paragraphs */
+  desc: string[];
+  venue: string;
+  city: string;
+  /** Google Maps link, or null */
+  map: string | null;
+  /** photos, root-absolute (the first is the cover, the rest the gallery) */
+  imgs: string[];
+  tags: string[];
+  register: boolean;
+  start: string;
+  end: string;
+  when: string;
+  block: { day: string; month: string };
+}
+
+/** The registration form's option lists: [value, label] */
+export interface EventForm {
+  categories: [string, string][];
+  heard: [string, string][];
+}
+
+/** "Add to calendar": an .ics file for the event (times floating, as written), as public/events/ev-utils.js made it. */
+export function icsText(e: { id: string; title: string; sub: string; venue: string; start: string; end: string }, url: string, stamp: Date) {
+  const z = (s: string) => s.replace(/[-:]/g, "") + "00";
+  const fold = (s: string) => String(s).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rajkamal Prakashan//Events//HI", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+    "UID:" + e.id + "@rajkamalprakashan.com", "DTSTAMP:" + stamp.toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
+    "DTSTART:" + z(e.start), "DTEND:" + z(e.end), "SUMMARY:" + fold(e.title), "LOCATION:" + fold(e.venue || ""),
+    "DESCRIPTION:" + fold((e.sub ? e.sub + "\n" : "") + (url || "")), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}

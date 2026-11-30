@@ -1,9 +1,9 @@
 import "server-only";
 import { loadGlobals } from "./legacy-data";
-import { statusAt, type EventItem, type EventStatus } from "@/components/events/logic";
+import { statusAt, type EventDetail, type EventForm, type EventItem, type EventStatus } from "@/components/events/logic";
 
 /* Events data, read from the file the static page loaded (public/events/events-data.js). The date helpers are
-   ported from public/events/ev-utils.js, which stays in public/ for the event and registration pages. */
+   ported from public/events/ev-utils.js, (the static file is gone: every page that used it is React now). */
 
 interface RawEvent {
   id: string;
@@ -87,4 +87,57 @@ export function getStatuses(events: EventItem[]): Record<string, EventStatus> {
 export function cityFrom(params: Record<string, string | string[] | undefined>) {
   const v = params.city;
   return (Array.isArray(v) ? v[0] : v) || "all";
+}
+
+/* ---- event page and registration page (public/events/event/, public/events/register/) ---- */
+
+/** One event with everything its own page shows, the date texts worked out as getEvents() does. */
+export function getEventDetail(id: string | null): EventDetail | null {
+  const e = getRaw().find((x) => x.id === id);
+  return e ? detailOf(e) : null;
+}
+
+function detailOf(e: RawEvent): EventDetail {
+  return {
+    id: e.id,
+    title: e.title,
+    sub: e.sub,
+    desc: (e.desc as string[] | undefined) ?? [],
+    venue: e.venue,
+    city: e.city,
+    map: (e.map as string | null | undefined) || null,
+    imgs: e.imgs.map(abs),
+    tags: e.tags,
+    register: !!e.register,
+    start: e.start,
+    end: e.end,
+    when: when(e),
+    block: block(e),
+  };
+}
+
+/** The 3 other events nearest in date to this one (as public/events/event/event.js picks them). */
+export function getNearbyEvents(id: string): EventDetail[] {
+  const raw = getRaw(), e = raw.find((x) => x.id === id);
+  if (!e) return [];
+  const t = +dt(e.start);
+  return raw.filter((x) => x !== e).sort((a, b) => Math.abs(+dt(a.start) - t) - Math.abs(+dt(b.start) - t)).slice(0, 3).map(detailOf);
+}
+
+/** Status of each of these events right now (Indian time), by id. The browser checks again on its own clock. */
+export function statusesNow(events: { id: string; start: string; end: string }[]): Record<string, EventStatus> {
+  const now = nowInIndia();
+  return Object.fromEntries(events.map((e) => [e.id, statusAt(e, now)]));
+}
+
+/** The registration form's option lists (RK_EVENT_FORM in events-data.js). */
+export function getEventForm(): EventForm {
+  const f = loadGlobals(["events/events-data.js"]).RK_EVENT_FORM as Partial<EventForm> | undefined;
+  return { categories: f?.categories ?? [], heard: f?.heard ?? [] };
+}
+
+/** ?id= as the page got it (its first value), or null */
+export function idFrom(params: Record<string, string | string[] | undefined>): string | null {
+  const v = params.id;
+  return (Array.isArray(v) ? v[0] : v) ?? null;
 }

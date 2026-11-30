@@ -69,7 +69,7 @@ export function CatalogueShare() {
       if (!b) return;
       const url = new URL(b.getAttribute("data-share-url") ?? "", location.href).href;
       const title = b.getAttribute("data-share-title") ?? document.title;
-      const store = window.RKStore as (RKStoreApi & { share?: (d: { title: string; url: string }) => void }) | undefined;
+      const store = window.RKStore;
       if (store?.share) store.share({ title, url });
       else if (navigator.share) navigator.share({ title, url }).catch(() => {});
       else navigator.clipboard?.writeText(url);
