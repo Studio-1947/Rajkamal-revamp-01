@@ -115,7 +115,10 @@ function onClick(e: React.MouseEvent) {
   else if (t.hasAttribute("data-dec")) S.removeOne(at("data-dec"));
   else if (t.hasAttribute("data-rm")) S.removeAll(at("data-rm"));
   else if (t.hasAttribute("data-clear")) S.clear();
-  else if (t.hasAttribute("data-checkout")) location.href = "/books/checkout/";
+  else if (t.hasAttribute("data-checkout")) {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load, like every link here
+    location.href = "/books/checkout/";
+  }
   else if (t.hasAttribute("data-share")) {
     const counts = S.counts(),
       all = bookLookup(),
@@ -150,7 +153,7 @@ export function CartDrawer() {
   return createPortal(
     <div className={"rkc" + (st.isOpen ? " is-open" : "")} hidden={st.hidden} onClick={onClick}>
       <div className="rkc__scrim" data-close="" />
-      <aside ref={cartDrawer.panelRef} className={"rkc__panel" + (st.expanded ? " is-full" : "")} role="dialog" aria-modal="true" aria-labelledby="rkcTitle" tabIndex={-1}>
+      <aside ref={(el) => cartDrawer.setPanel(el)} className={"rkc__panel" + (st.expanded ? " is-full" : "")} role="dialog" aria-modal="true" aria-labelledby="rkcTitle" tabIndex={-1}>
         <button type="button" className="rkc__grab" aria-label={expandLabel("Expand cart")} data-expand="" {...cartDrawer.swipe}><i /></button>
         <header className="rkc__head">
           <h2 id="rkcTitle">Your cart <span className="rkc__count" id="rkcCount">{body?.n ? "(" + body.n + ")" : ""}</span></h2>

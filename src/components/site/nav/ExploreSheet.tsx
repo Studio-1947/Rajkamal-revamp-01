@@ -113,7 +113,10 @@ export function ExploreSheet() {
         setExplore(false);
         if (act.dataset.popAct === "cat") {
           if (window.RKAllBooks) window.RKAllBooks.open();
-          else location.href = "/books/?g=all";
+          else {
+            // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load, like every link here
+            location.href = "/books/?g=all";
+          }
         }
       }}
     >

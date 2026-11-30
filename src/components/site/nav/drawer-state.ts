@@ -46,7 +46,7 @@ export function createDrawer(opts: { restoreFocus: boolean }) {
     set,
     use: () => useSyncExternalStore(subscribe, () => st, () => INITIAL),
     /** ref callback for the panel (it takes focus when opened) */
-    panelRef: (el: HTMLElement | null) => {
+    setPanel: (el: HTMLElement | null) => {
       panel = el;
     },
     open(full?: boolean) {

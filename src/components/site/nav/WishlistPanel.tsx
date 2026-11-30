@@ -108,7 +108,7 @@ export function WishlistPanel() {
   return createPortal(
     <div className={"rkc rkw" + (st.isOpen ? " is-open" : "")} hidden={st.hidden} onClick={onClick}>
       <div className="rkc__scrim" data-close="" />
-      <aside ref={wishDrawer.panelRef} className={"rkc__panel" + (st.expanded ? " is-full" : "")} role="dialog" aria-modal="true" aria-labelledby="rkwTitle" tabIndex={-1}>
+      <aside ref={(el) => wishDrawer.setPanel(el)} className={"rkc__panel" + (st.expanded ? " is-full" : "")} role="dialog" aria-modal="true" aria-labelledby="rkwTitle" tabIndex={-1}>
         <button type="button" className="rkc__grab" aria-label={expandLabel("Expand wishlist")} data-expand="" {...wishDrawer.swipe}><i /></button>
         <header className="rkc__head">
           <h2 id="rkwTitle">

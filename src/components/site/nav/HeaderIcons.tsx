@@ -5,6 +5,11 @@ import { openCart, openWishlist, useStore } from "@/lib/store";
 import { HEART_PATH, WA_ICON } from "./icons";
 import { PHONE, isMenuOpen, isSearchOpen, setMenu, setSearch, usePhoneNav } from "./phone-nav";
 
+const toAccount = () => {
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- a full page load, like every link here
+  location.href = "/account/";
+};
+
 /* The header's pill buttons: account, WhatsApp, wishlist and cart (with their badges), theme, and the phone burger.
    The theme button is wired in <SiteChrome />; the cart badge's bounce is <CartPulse />. */
 export function HeaderIcons() {
@@ -60,7 +65,7 @@ export function HeaderIcons() {
 
   return (
     <div className="header-icons">
-      <button className="pill-btn pill-btn--account" aria-label="My Account" title="My Account" onClick={() => (location.href = "/account/")}>
+      <button className="pill-btn pill-btn--account" aria-label="My Account" title="My Account" onClick={toAccount}>
         <svg className="pill-ic pill-ic--user" viewBox="0 0 24 24" width={17} height={17} fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx={12} cy={8} r={4} /><path d="M20 21a8 8 0 0 0-16 0" /></svg>
       </button>
       <button className="pill-btn pill-btn--help" aria-label="WhatsApp" title="WhatsApp">

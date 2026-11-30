@@ -1,39 +1,19 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
+import { useStore } from "@/lib/store";
 
-/* The three spend tiers. The tier the visitor's picks (cart + wishlist, from window.RKStore in kt/mobile-nav.js)
-   reach is highlighted, and the ₹10,000 tier's "+ 2 more" shows its other two gifts. */
+/* The three spend tiers. The tier the visitor's picks (cart + active wishlist, each book counted once) add up to is
+   highlighted, and the ₹10,000 tier's "+ 2 more" shows its other two gifts. */
 
 const LIMITS = [2000, 5000, 10000];
 
-function subscribe(onChange: () => void) {
-  document.addEventListener("rk-store", onChange);
-  window.addEventListener("storage", onChange);
-  window.addEventListener("load", onChange);
-  return () => {
-    document.removeEventListener("rk-store", onChange);
-    window.removeEventListener("storage", onChange);
-    window.removeEventListener("load", onChange);
-  };
-}
-
-/** index of the highest tier the picked books' prices add up to (-1: none) */
-function unlocked(prices: Record<string, number>): number {
-  const S = window.RKStore;
-  if (!S) return -1;
-  const ids = new Set([...S.wish(), ...Object.keys(S.counts())].filter((id) => prices[id] != null));
-  let total = 0;
-  ids.forEach((id) => (total += prices[id]));
-  let best = -1;
-  LIMITS.forEach((l, i) => {
-    if (total >= l) best = i;
-  });
-  return best;
-}
-
 export function OfferTiers({ prices }: { prices: Record<string, number> }) {
-  const best = useSyncExternalStore(subscribe, () => unlocked(prices), () => -1);
+  const { cart, wish } = useStore();
+  let total = 0;
+  new Set([...wish, ...cart]).forEach((id) => (total += prices[id] ?? 0));
+  /** the highest tier reached (-1: none) */
+  const best = LIMITS.reduce((b, l, i) => (total >= l ? i : b), -1);
   const [more, setMore] = useState(false);
   const tier = (i: number, extra = "") => "offer-tier" + (i === best ? " is-unlocked" : "") + extra;
 
