@@ -9,6 +9,8 @@ const config = [
       "@next/next/no-img-element": "off",
       /* most links still go to static pages in public/ that next/link can't route to: plain <a> until they're ported */
       "@next/next/no-html-link-for-pages": "off",
+      /* page text ported from the static site is full of ' and "; they render fine */
+      "react/no-unescaped-entities": "off",
     },
   },
 ];

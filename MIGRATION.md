@@ -2,12 +2,25 @@
 
 The site is moving from static HTML to **Next.js (App Router) + React + TypeScript**, one page at a time.
 
+## Progress
+
+| Phase | Pages | State |
+| --- | --- | --- |
+| 1 | Homepage | done |
+| 2 | Content pages: About, Team, FAQ, Catalogues, Coming soon, Newsletter, Publishing guidelines, Contact, Publish with us, Report an issue, Work with us, the 5 policy pages | done |
+| 3 | Listing pages: Books, Authors, Categories, Collections, Publications, E-books, Events | next |
+| 4 | Detail pages: Book, Author, Imprint, E-book, Event, Event registration | |
+| 5 | Cart and account: Checkout, Order, Track, Gift cards, Account, the 5 auth pages | |
+| 6 | Offers (Kitab Teras), the shared phone menu / cart / All Books scripts in React, 404 | |
+
 ## Where things are
 
 | Path | What |
 | --- | --- |
 | `src/app/(home)/` | The homepage (`/`), in React. Its own root layout, because the CSS keys off per-page `body` classes (`hp home-page`). |
-| `src/components/site/` | Header, footer, `SiteChrome` (header / footer behaviour), `LegacyScripts` (static-site scripts still in use). |
+| `src/app/(content)/` | Content pages (`body.hp` + `kt/content.css`). A page adds its own stylesheet with `<PageStyles />`. |
+| `src/components/site/` | `SiteDocument` (the `<html>` shell every route group's layout renders), header, footer, `SiteChrome` (header / footer behaviour, current nav item), `LegacyScripts` (static-site scripts still in use). |
+| `src/components/content/behaviours.tsx` | The content pages' interactive bits (FAQ accordion and search, the four forms, newsletter, cookie settings, …), attached to the server-rendered markup after load. |
 | `src/components/home/` | Hero, collection tiles, shelves, month timeline. |
 | `src/components/books/` | Book card, its cover image and its cart / wishlist buttons. |
 | `src/lib/` | Data types, the homepage view data, formatting and month helpers. |
@@ -24,6 +37,9 @@ The site is moving from static HTML to **Next.js (App Router) + React + TypeScri
 - **Header and footer are static markup on purpose.** `public/kt/mobile-nav.js` (phone menu, tab bar, cart / wishlist store `window.RKStore`) and `all-books.js` still change them after load, so React must not re-render them. `SiteChrome` toggles classes instead of using state. Porting those two scripts is its own phase.
 - **Links are plain `<a>`**, not `next/link`: most targets are still static pages. Switch to `Link` once both ends are React.
 - The homepage is static and **rebuilt daily** (`revalidate = 86400`), because a release month without a year ("December") is placed relative to today.
+
+- **Content pages were converted mechanically** from their HTML and checked against it: on all 16, every element's text, links, images, ids, classes, attributes and inline styles match the static page. Edit the `.tsx` now, since the old HTML and its generator (`forms/_build.py`) are gone.
+- **`kt/strip.js`** (sideways chip strips) is still the static-site script, because unported listing pages use it too. Pages load it with `<StripScript />`.
 
 ## Porting a page
 

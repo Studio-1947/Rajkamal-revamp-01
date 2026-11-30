@@ -27,6 +27,11 @@ export function SiteChrome() {
       on(window, "scroll", sync);
     }
 
+    /* main nav: mark the link of the section you're in (aria-current, styled in kt/styles.css) */
+    document.querySelectorAll<HTMLAnchorElement>(".header-nav-main a[href]").forEach((a) => {
+      if (a.getAttribute("href") !== "#" && a.pathname === location.pathname) a.setAttribute("aria-current", "page");
+    });
+
     /* header search: the rolling "Search by Books / Authors / Publishers" hint hides while typing */
     const input = document.getElementById("searchInput") as HTMLInputElement | null;
     const hint = document.getElementById("searchScrollText");

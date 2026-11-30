@@ -139,3 +139,6 @@ html[data-theme="dark"] .fm-card a { color: var(--cnt-accent); }
   .fm-row { grid-template-columns: 1fr; }
   .fm-formcard { padding: 18px 16px; }
 }
+
+/* Contact page: office list and social links (was an inline <style> in contact/index.html); scroll room for every form card */
+.fm-offices{display:grid;gap:8px;margin:0}.fm-offices a{display:flex;justify-content:space-between;gap:12px;text-decoration:none}.fm-offices a span{opacity:.75;font-size:.86em}.fm-social{display:flex;flex-direction:column;gap:2px;margin:0 0 10px}.fm-social span{font-size:.9em}.fm-card{scroll-margin-top:100px}
