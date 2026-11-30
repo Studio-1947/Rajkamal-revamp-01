@@ -10,7 +10,7 @@ import { SlabCard } from "./SlabCard";
 import { Typewriter } from "./Typewriter";
 
 /* Homepage hero: Kitab Dost in the middle with a speech bubble, sloped flip cards (slabs) either side and the search
-   pill above. Phones: a greeting heading beside him and a swipe row of every slab. Styles: public/home-v2/hero.css. */
+   pill above. Phones: a greeting heading beside him and a swipe row of every slab. Styles: public/home/hero.css. */
 
 const DESK = SLABS.filter((s) => s.desk);
 const DESK_DELAYS = [".05s", ".12s", ".12s", ".05s"];

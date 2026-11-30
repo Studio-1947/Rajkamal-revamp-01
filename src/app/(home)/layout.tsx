@@ -18,7 +18,7 @@ export const viewport: Viewport = {
 
 export default function HomeLayout({ children }: { children: React.ReactNode }) {
   return (
-    <SiteDocument bodyClass="hp home-page" styles={["/kt/book-card.css?v=4", "/home/home.css?v=311", "/home-v2/hero.css?v=16"]}>
+    <SiteDocument bodyClass="hp home-page" styles={["/kt/book-card.css?v=4", "/home/home.css?v=311", "/home/hero.css?v=16"]}>
       {children}
     </SiteDocument>
   );

@@ -12,7 +12,7 @@ import { SHELF_FILTERED } from "./ShelfRail";
    a ripple marks each snap; the books that leave fade out before the new month's books rise in.
 
    The animation runs every frame, so it writes CSS variables and classes straight to the DOM (as the original
-   public/home/home.js did) rather than through React state. It filters the shelf rendered right after it. */
+   the old static homepage script did) rather than through React state. It filters the shelf rendered right after it. */
 
 type Vars = CSSProperties & Record<`--${string}`, string | number>;
 

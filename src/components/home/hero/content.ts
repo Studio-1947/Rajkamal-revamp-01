@@ -102,4 +102,4 @@ export const GREETING_LINES = [
   { lead: "साथ जुड़ें,", main: "साथ पढ़ें" },
 ];
 
-export const DOST_IMG = "/home-v2/img/kitabdost-book.webp";
+export const DOST_IMG = "/home/img/kitabdost-book.webp";

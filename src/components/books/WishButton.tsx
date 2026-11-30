@@ -1,25 +1,11 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-
-/* window.RKStore (public/kt/mobile-nav.js) fires "rk-store" after every cart / wishlist change; other tabs change
-   localStorage ("storage"). Every heart re-reads its state then, so a card drawn after a filter change is right too. */
-function subscribe(onChange: () => void) {
-  document.addEventListener("rk-store", onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    document.removeEventListener("rk-store", onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
+import { useStore } from "@/lib/store";
 
 /** A book card's wishlist heart (clicks are handled by <BookCardActions />). */
 export function WishButton({ id }: { id: string }) {
-  const on = useSyncExternalStore(
-    subscribe,
-    () => window.RKStore?.isWished(id) ?? false,
-    () => false,
-  );
+  /* the active wishlist, kept current (empty on the server and during hydration) */
+  const on = useStore().wish.includes(id);
   return (
     <button
       type="button"

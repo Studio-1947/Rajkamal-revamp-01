@@ -3,7 +3,7 @@ import { getCategories, getCollections, getHomeData, publisherOf } from "./legac
 import { monthKey, timelineStops, type TimelineStop } from "./months";
 import type { BookCardData, HomeBook, SearchEntry } from "./types";
 
-/* Homepage view data, built on the server from the site's data files (same rules as the old public/home/home.js). */
+/* Homepage view data, built on the server from the site's data files (same rules as the old static homepage script). */
 
 const LIVE_SITE = "https://www.rajkamalprakashan.com";
 

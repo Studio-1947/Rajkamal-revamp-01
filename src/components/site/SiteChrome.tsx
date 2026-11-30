@@ -1,10 +1,16 @@
 "use client";
 
 import { useEffect } from "react";
+import { NavLayer } from "./nav/NavLayer";
 
-/* Behaviour for the static header and footer (was the inline <script> blocks of the old index.html).
-   It toggles classes on their DOM nodes instead of re-rendering them, because public/kt/mobile-nav.js also
-   changes that markup after load and a React re-render would undo its changes. */
+/** the top-nav item each section belongs to */
+const SECTION: Record<string, string> = { books: "All Books", categories: "All Books", collections: "All Books", authors: "Authors", ebooks: "E-Books", publications: "Publications", catalogues: "Catalogue", events: "Events" };
+
+/* Behaviour for the server-rendered header and footer (was the inline <script> blocks of the old index.html and parts
+   of public/kt/mobile-nav.js), plus the site-wide React UI after the footer: the phone tab bar and its sheets, the
+   cart / wishlist drawers and the toast (./nav/NavLayer).
+   It toggles classes on the header / footer nodes instead of re-rendering them, because public/kt/all-books.js and
+   letters.js also change that markup after load and a React re-render would undo their changes. */
 export function SiteChrome() {
   useEffect(() => {
     const off: Array<() => void> = [];
@@ -12,6 +18,40 @@ export function SiteChrome() {
       t.addEventListener(type, fn, { passive: true });
       off.push(() => t.removeEventListener(type, fn));
     };
+    const root = document.documentElement;
+
+    /* iOS Safari (iOS 15+) floats its address bar over the bottom of the page, and pages can't measure it. Flag it so
+       bottom sheets keep their last rows above that bar. Not needed when saved to the home screen; Chrome / Firefox /
+       Edge on iOS keep their bar at the bottom too, but outside the page. */
+    const ua = navigator.userAgent,
+      iOS = /iP(hone|od|ad)/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+    const standalone = (navigator as Navigator & { standalone?: boolean }).standalone;
+    if (iOS && !standalone && !window.matchMedia("(display-mode: standalone)").matches && safari) root.classList.add("ios-safari");
+
+    /* the browser bar colour follows the light / dark theme (Chrome, Safari, Android WebView) */
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) {
+      const plain = document.body.classList.contains("hp");
+      const paint = () => meta.setAttribute("content", root.getAttribute("data-theme") === "light" ? "#fffdfb" : plain ? "#1a0d0a" : "#1a120a");
+      paint();
+      const mo = new MutationObserver(paint);
+      mo.observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+      off.push(() => mo.disconnect());
+    }
+
+    /* the section you're in: its top-nav item gets .is-current + aria-current (not in the cart flow) */
+    const segs = location.pathname.split("/").filter(Boolean);
+    let label: string | null = null;
+    for (let i = 0; i < segs.length && !label; i++) label = SECTION[segs[i]] || null;
+    if (/\/books\/(checkout|order)\//.test(location.pathname)) label = null;
+    if (label)
+      document.querySelectorAll<HTMLAnchorElement>(".header-nav-main ul li > a").forEach((a) => {
+        if (a.textContent?.trim() === label) {
+          a.classList.add("is-current");
+          a.setAttribute("aria-current", "page");
+        }
+      });
 
     /* header: "scrolled" state, with a little hysteresis so it doesn't flicker at the threshold */
     const header = document.getElementById("siteHeader");
@@ -67,7 +107,6 @@ export function SiteChrome() {
     /* theme toggle: light / dark, remembered in localStorage (the pre-paint script in the layout applies it) */
     const themeBtn = document.getElementById("themeToggle");
     if (themeBtn) {
-      const root = document.documentElement;
       const sync = () => {
         const dark = root.getAttribute("data-theme") !== "light";
         document.querySelectorAll<HTMLImageElement>(".logo img").forEach((img) => {
@@ -103,5 +142,5 @@ export function SiteChrome() {
     return () => off.forEach((f) => f());
   }, []);
 
-  return null;
+  return <NavLayer />;
 }

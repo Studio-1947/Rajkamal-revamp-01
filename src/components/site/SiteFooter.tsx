@@ -1,5 +1,7 @@
-/* Site footer. Static markup (public/kt/letters.js and mobile-nav.js enhance it after load); the scroll-to-top button
-   is wired in <SiteChrome />. */
+import { FooterMore } from "./nav/FooterMore";
+
+/* Site footer. Server markup that React never re-renders: public/kt/letters.js adds its layer to it after load. The
+   phones' "Show more" button is React (./nav/FooterMore); the scroll-to-top button is wired in <SiteChrome />. */
 export function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -87,6 +89,7 @@ export function SiteFooter() {
               </div>
             </div>
           </div>
+          <FooterMore />
           <div className="footer-stack">
             <div>
               <h4>About Us</h4>

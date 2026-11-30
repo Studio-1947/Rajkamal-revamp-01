@@ -30,7 +30,7 @@
   --hv-border: rgba(255, 230, 205, 0.16);
 }
 
-/* scoped to the hero so this file can also be loaded on the homepage (page-level resets live in home-v2/index.html) */
+/* scoped to the hero so this file can also be loaded on the homepage (it used to be shared with a standalone demo page) */
 .hv, .hv *, .hv *::before, .hv *::after { box-sizing: border-box; }
 .hv img { display: block; max-width: 100%; }
 .hv button { font: inherit; }

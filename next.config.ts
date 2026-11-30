@@ -5,6 +5,9 @@ import type { NextConfig } from "next";
    when no React route matches, so each page switches over as soon as it gets a route in src/app. */
 const nextConfig: NextConfig = {
   trailingSlash: true,
+  /* app/global-not-found.tsx: the site's 404 page. Needed because there is no app/layout.tsx (each route group has
+     its own root layout), so a plain app/not-found.tsx would have no layout to render in. */
+  experimental: { globalNotFound: true },
   async redirects() {
     return [
       { source: "/home", destination: "/", permanent: false },

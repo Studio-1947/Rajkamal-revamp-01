@@ -22,7 +22,7 @@ function photoMask(cardH: number, mirror: boolean): string {
   return svgUrl(W, PHOTO_H, slopedPath(W, PHOTO_H, slope, PHOTO_R, 0), mirror, false);
 }
 
-/** --card-l/r, --pm-l/r-sm/md/lg, read by public/home-v2/hero.css */
+/** --card-l/r, --pm-l/r-sm/md/lg, read by public/home/hero.css */
 export function maskVars(): Record<string, string> {
   const vars: Record<string, string> = {};
   for (const [side, mirror] of [["l", false], ["r", true]] as const) {
