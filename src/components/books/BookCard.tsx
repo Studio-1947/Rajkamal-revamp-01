@@ -1,11 +1,12 @@
 import { formatPrice } from "@/lib/format";
 import type { BookCardData } from "@/lib/types";
 import { CoverImage } from "./CoverImage";
+import { WishButton } from "./WishButton";
 
 /* One book card (same markup and classes as RKBookCard in public/kt/book-card.js; styles: public/kt/book-card.css).
    Rule: the cover is shown whole and nothing is drawn on it.
-   The buttons are handled once per page by <BookCardActions />, and RKStore.refresh() (mobile-nav.js) syncs the
-   wishlist hearts after load, so the card itself is static. */
+   The buttons are handled once per page by <BookCardActions />; the heart follows the wishlist (<WishButton />).
+   Works in server and client components alike. */
 export function BookCard({ book }: { book: BookCardData }) {
   const ext = book.external ? { target: "_blank", rel: "noopener noreferrer" } : {};
   return (
@@ -51,11 +52,7 @@ export function BookCard({ book }: { book: BookCardData }) {
               </svg>
               <span>Add to cart</span>
             </button>
-            <button type="button" className="bk-btn bk-btn--wish" data-act="wish" aria-label="Add to wishlist" aria-pressed="false">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.050 3 5.5l7 7Z" />
-              </svg>
-            </button>
+            <WishButton id={book.id} />
           </div>
         )}
       </div>

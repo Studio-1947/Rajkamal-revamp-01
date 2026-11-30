@@ -14,7 +14,7 @@ const FONTS =
   "https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@300..700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Tiro+Devanagari+Hindi&display=swap";
 
 /** stylesheets every page uses, in the static site's order */
-export const BASE_STYLES = ["/kt/styles.css?v=b68", "/hp/hp.css?v=b8", "/books/books.css?v=42"];
+export const BASE_STYLES = ["/kt/styles.css?v=b68", "/hp/hp.css?v=b8", "/books/books.css?v=44"];
 
 export function SiteDocument({
   bodyClass,
