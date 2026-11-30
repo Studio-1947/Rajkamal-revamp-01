@@ -2,6 +2,7 @@ import "server-only";
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { GENRES } from "./genres";
 import type { Collection, HomeData } from "./types";
 
 /* The data still lives in the static site's scripts (public/books/books-data.js, …), which set window globals and are
@@ -54,16 +55,5 @@ export interface Genre {
   slug: string;
 }
 
-let genres: Genre[] | null = null;
-/** The genres of the "All Books" menu, read from the GENRES list in public/kt/all-books.js (sorted A–Z, as there). */
-export function getGenres(): Genre[] {
-  if (genres) return genres;
-  const src = fs.readFileSync(path.join(process.cwd(), "public/kt/all-books.js"), "utf8");
-  const m = src.match(/var GENRES = (\[[\s\S]*?\n {2}\]);/);
-  const names = vm.runInNewContext(need(m?.[1], "GENRES in all-books.js")) as string[];
-  const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  genres = names.map((n) => ({ name: n, slug: slug(n), key: n.toLowerCase() }))
-    .sort((a, b) => a.key.localeCompare(b.key))
-    .map(({ name, slug }) => ({ name, slug }));
-  return genres;
-}
+/** The genres of the "All Books" menu (src/lib/genres.ts), sorted A–Z. */
+export const getGenres = (): Genre[] => GENRES.map(({ name, slug }) => ({ name, slug }));

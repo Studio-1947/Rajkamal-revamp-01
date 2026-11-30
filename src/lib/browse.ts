@@ -1,12 +1,10 @@
 import "server-only";
-import fs from "node:fs";
-import path from "node:path";
-import vm from "node:vm";
+import { GENRE_THEMES } from "./genres";
 import { getGenres, loadGlobals } from "./legacy-data";
 import type { Collection } from "./types";
 
 /* View data for the Categories, Collections and Publications pages, read from the same public/ scripts their static
-   pages loaded (kt/all-books.js, books/books-data.js, collections/collections-data.js, publications/publications-data.js). */
+   pages loaded (books/books-data.js, collections/collections-data.js, publications/publications-data.js). */
 
 /* ---------- Categories ---------- */
 
@@ -24,25 +22,9 @@ export interface GenreTheme {
 }
 
 let themes: GenreTheme[] | null = null;
-/** The 10 themes of the All Books menu (THEMES → window.RK_GENRE_THEMES in public/kt/all-books.js), with the same rules:
-    names are matched to genres by slug, unknown ones dropped, and genres no theme lists go under the last theme. */
+/** The 10 themes of the All Books menu (src/lib/genres.ts), each theme's genres sorted A–Z by key. */
 export function getGenreThemes(): GenreTheme[] {
-  if (themes) return themes;
-  const src = fs.readFileSync(path.join(process.cwd(), "public/kt/all-books.js"), "utf8");
-  const m = src.match(/var THEMES = (\[[\s\S]*?\n {2}\])\.map\(/);
-  if (!m) throw new Error("browse: THEMES in all-books.js not found");
-  const raw = vm.runInNewContext(m[1]) as [string, string[]][];
-  const slug = (n: string) => n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-  const list: ThemeGenre[] = getGenres().map((g) => ({ ...g, key: g.name.toLowerCase() }));
-  const bySlug = new Map(list.map((g) => [g.slug, g]));
-  const out = raw.map(([name, names]) => ({
-    name,
-    items: names.map((n) => bySlug.get(slug(n))).filter((g): g is ThemeGenre => !!g),
-  }));
-  const placed = new Set(out.flatMap((t) => t.items.map((g) => g.slug)));
-  for (const g of list) if (!placed.has(g.slug)) out[out.length - 1].items.push(g);
-  for (const t of out) t.items.sort((a, b) => a.key.localeCompare(b.key));
-  themes = out;
+  themes ??= GENRE_THEMES.map((t) => ({ name: t.name, items: t.items.map((g) => ({ ...g })).sort((a, b) => a.key.localeCompare(b.key)) }));
   return themes;
 }
 

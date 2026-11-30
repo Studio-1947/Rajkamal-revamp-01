@@ -62,7 +62,7 @@ function setItem(k: string, v: string) {
   }
 }
 
-/* ---- named wishlists (kept in memory once read, as mobile-nav.js did; another tab's change clears the copy) ---- */
+/* ---- named wishlists (kept in memory once read, as mobile-nav.js did; another tab's change replaces the copy) ---- */
 let wishlistsCache: Wishlist[] | null = null;
 function readWishlists(): Wishlist[] {
   if (wishlistsCache) return wishlistsCache;
@@ -312,7 +312,15 @@ if (typeof window !== "undefined") {
   window.RKStore = RKStore;
   /* another tab changed the cart / wishlists */
   window.addEventListener("storage", (e) => {
-    if (e.key === null || e.key === KEY_WISHLISTS) wishlistsCache = null;
+    /* take the other tab's wishlists when they are readable (never rewrite them from here) */
+    if (wishlistsCache && (e.key === null || e.key === KEY_WISHLISTS)) {
+      try {
+        const arr = JSON.parse(getItem(KEY_WISHLISTS) || "null");
+        if (Array.isArray(arr) && arr.length) wishlistsCache = arr;
+      } catch {
+        /* keep ours */
+      }
+    }
     refresh();
   });
 }

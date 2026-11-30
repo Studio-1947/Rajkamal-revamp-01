@@ -1,7 +1,10 @@
+import { FormRules } from "./forms/FormRules";
+import { FooterLetters } from "./letters/FooterLetters";
 import { FooterMore } from "./nav/FooterMore";
 
-/* Site footer. Server markup that React never re-renders: public/kt/letters.js adds its layer to it after load. The
-   phones' "Show more" button is React (./nav/FooterMore); the scroll-to-top button is wired in <SiteChrome />. */
+/* Site footer. Server markup that React never re-renders. The phones' "Show more" button (./nav/FooterMore) and the
+   Hindi letters orbiting the cursor (./letters/FooterLetters, its last child) are React; the scroll-to-top button is
+   wired in <SiteChrome />. Every page has this footer, so it also mounts the site-wide input rules (./forms). */
 export function SiteFooter() {
   return (
     <footer className="site-footer">
@@ -180,6 +183,9 @@ export function SiteFooter() {
           <p className="footer-credit">Designed by <a href="https://1947.io" target="_blank" rel="noopener">Studio 1947</a></p>
         </div>
         <button className="scroll-top" aria-label="Scroll to top"><i>→</i></button>
-      </div></footer>
+      </div>
+      <FooterLetters />
+      <FormRules />
+    </footer>
   );
 }

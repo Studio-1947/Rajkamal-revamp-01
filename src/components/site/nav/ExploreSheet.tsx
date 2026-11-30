@@ -57,7 +57,9 @@ function books() {
 function lift() {
   const vv = window.visualViewport;
   const kb = vv ? Math.max(0, window.innerHeight - vv.height - vv.offsetTop) : 0;
-  explore.set({ kb: kb > 60 && vv ? { bottom: kb, maxHeight: Math.max(200, vv.height - 10) } : null });
+  const next = kb > 60 && vv ? { bottom: kb, maxHeight: Math.max(200, vv.height - 10) } : null,
+    cur = explore.get().kb;
+  if (next?.bottom !== cur?.bottom || next?.maxHeight !== cur?.maxHeight) explore.set({ kb: next });
 }
 
 function Results({ v }: { v: string }) {

@@ -1,7 +1,9 @@
 "use client";
 
-import Script from "next/script";
 import { useEffect } from "react";
+import { emailOk, nameOk } from "@/components/site/forms/rules";
+
+export { StripScript } from "@/components/strip/StripScript";
 
 /* Behaviour for the content pages' markup (was each page's inline <script>). The markup itself is server-rendered
    JSX; these attach to it by id / data-attribute after load, exactly as the static pages did. */
@@ -13,11 +15,6 @@ function listen<E extends Event>(el: EventTarget | null, type: string, fn: (e: E
   offs.push(() => el.removeEventListener(type, fn as EventListener));
 }
 const calm = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/** Sideways chip strips (side panel on phones): still the shared static-site script, also used by unported pages. */
-export function StripScript() {
-  return <Script src="/kt/strip.js?v=8" strategy="afterInteractive" />;
-}
 
 /** FAQ: accordion, category filter and search over the questions. */
 export function FaqBehaviour() {
@@ -96,11 +93,6 @@ export function NotifyButtons() {
   return null;
 }
 
-interface RKFormsApi {
-  nameOk(v: string): boolean;
-  emailOk(v: string): boolean;
-}
-
 /** Newsletter page: sign-up form (kept in localStorage until there is a mailing service). */
 export function NewsletterForm() {
   useEffect(() => {
@@ -118,12 +110,11 @@ export function NewsletterForm() {
       const name = f.elements.namedItem("name") as HTMLInputElement;
       const email = f.elements.namedItem("email") as HTMLInputElement;
       const nm = name.value.trim(), em = email.value.trim();
-      const V = (window as unknown as { RKForms?: RKFormsApi }).RKForms; // public/kt/forms.js
-      if (!nm || (V && !V.nameOk(nm))) {
+      if (!nm || !nameOk(nm)) {
         say("Please enter your valid name (letters only).", "var(--cnt-accent)");
         return name.focus();
       }
-      if (!em || (V && !V.emailOk(em))) {
+      if (!em || !emailOk(em)) {
         say("Please enter a valid email address.", "var(--cnt-accent)");
         return email.focus();
       }
