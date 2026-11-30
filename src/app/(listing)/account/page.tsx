@@ -6,7 +6,7 @@ import { getAccountBooks } from "@/lib/account";
 
 /* My Account (/account/, ?tab=profile|orders|wishlist|address|giftcard|rewards). Ported from the static
    public/account/index.html + account.js. Its data is all in the visitor's localStorage, so the server sends the
-   "Loading…" shell and AccountView draws the page in the browser; the catalogue it needs comes from books-data.js. */
+   "Loading…" shell and AccountView draws the page in the browser; the catalogue it needs comes from src/data/catalogue.ts. */
 
 export const metadata: Metadata = { title: "My Account" };
 

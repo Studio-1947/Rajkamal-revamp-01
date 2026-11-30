@@ -8,7 +8,7 @@ import { isHoverable, isWide, triggers, useMounted, useNavCurrent } from "./stat
 /* Desktop "Publications" dropdown (was public/kt/all-books.js): the 12 imprints, hanging under the Publications link.
    It opens on hover or with ↓ from the link. Drawn in the browser only, as the script added it after load. */
 
-/** names + title counts as on rajkamalprakashan.com/publications (full data: publications/publications-data.js) */
+/** names + title counts as on rajkamalprakashan.com/publications (full data: src/data/publications.ts) */
 const IMPRINTS: [id: string, name: string, titles: number][] = [
   ["rajkamal-prakashan", "Rajkamal Prakashan", 3251],
   ["radhakrishna-prakashan", "Radhakrishna Prakashan", 1159],

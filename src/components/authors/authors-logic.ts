@@ -7,7 +7,7 @@
    matched, so it's clear why the author is there. Filler middle names (कुमार, नाथ, लाल…) don't create entries.
    Words that start with a conjunct (श्री…, त्रि…, क्ष…, ज्ञा…) are listed under the conjunct and under its base letter. */
 
-/** The fields of a RK_AUTHORS entry (public/authors/authors-data.js) that the directory uses. */
+/** The fields of a featured author (src/data/authors.ts) that the directory uses. */
 export interface AuthorRow {
   id: string;
   name: string;

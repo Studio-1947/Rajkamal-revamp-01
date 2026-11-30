@@ -1,4 +1,4 @@
-/* Shapes of the site's data files (public/books/*.js, public/home/home-data.js). */
+/* Shapes of the site's data (src/data/). */
 
 /** A catalogue row: [title, author, price, % off, id]. */
 export type CatalogueRow = [title: string, author: string, price: number, off: number, id: string];
@@ -8,7 +8,7 @@ export interface Collection {
   books: CatalogueRow[];
 }
 
-/** A book on a homepage shelf (home-data.js). */
+/** A book on a homepage shelf (src/data/home.ts). */
 export interface HomeBook {
   id: string;
   t: string;

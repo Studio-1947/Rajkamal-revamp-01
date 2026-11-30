@@ -47,6 +47,7 @@ export function SiteDocument({
       {/* eslint-disable-next-line @next/next/no-head-element -- this is the root layout's <head> (App Router), not a pages/ page */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <link rel="icon" href="/kt/assets/logo/rkp-favicon.svg" type="image/svg+xml" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="stylesheet" href={FONTS[fonts]} />
         {/* precedence lets React keep these ahead of the stylesheets pages add (<PageStyles />) */}

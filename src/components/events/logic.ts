@@ -11,7 +11,7 @@ export interface EventItem {
   img: string;
   tags: string[];
   register: boolean;
-  /** local times as in events-data.js ("2026-10-23T11:00"), no time zone */
+  /** local times as in src/data/events.ts ("2026-10-23T11:00"), no time zone */
   start: string;
   end: string;
   /** "Sun, 21 Sept 2026 · 5:00 pm – 6:30 pm" */

@@ -1,6 +1,6 @@
 /* E-Books listing: filter / sort rules (was public/ebooks/ebooks.js). Pure, so the server render and the client agree. */
 
-/** An e-book as the listing needs it (the rest of public/ebooks/ebooks-data.js is for the detail page). */
+/** An e-book as the listing needs it (the rest of src/data/ebooks.ts is for the detail page). */
 export interface EbookItem {
   id: string;
   /** title */

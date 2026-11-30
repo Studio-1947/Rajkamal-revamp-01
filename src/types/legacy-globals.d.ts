@@ -1,4 +1,4 @@
-/* Globals React code and the remaining static-site scripts share.
+/* Browser globals the site still sets, kept for any inline or third-party code (the React code imports @/lib/store).
    window.RKStore, RKCart and RKWishlist are set by src/lib/store.ts and src/components/site/nav/ (they were
    public/kt/mobile-nav.js, books/cart.js and books/wishlist.js); RKAllBooks, RK_GENRES and RK_GENRE_THEMES by
    src/components/site/allbooks/ (they were public/kt/all-books.js). */
