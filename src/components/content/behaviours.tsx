@@ -140,7 +140,7 @@ export function FormCard() {
     const card = document.getElementById("fmCard");
     const form = document.getElementById("fmForm") as HTMLFormElement | null;
     if (!card || !form) return;
-    const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, PHONE = /^[6-9]\d{9}$/, CODE = /^[A-Z0-9-]{4,}$/;
+    const PHONE = /^[6-9]\d{9}$/, CODE = /^[A-Z0-9-]{4,}$/;
     const mark = (el: Element, pass: boolean) => {
       el.closest(".fm-field, .fm-check")?.classList.toggle("is-bad", !pass);
       return pass;
@@ -161,7 +161,7 @@ export function FormCard() {
         const v = (el.value || "").trim();
         let pass = true;
         if (el.required && !v) pass = false;
-        else if (v && el.type === "email") pass = EMAIL.test(v);
+        else if (v && el.type === "email") pass = emailOk(v);
         else if (v && el.type === "tel") pass = PHONE.test(v) || /^\+\d{8,15}$/.test(v);
         else if (v && el.name === "orderid") pass = CODE.test(v);
         if (el.closest(".fm-field")) mark(el, pass);

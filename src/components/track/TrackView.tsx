@@ -10,7 +10,7 @@ import { awbOf, awbProblem, day, fmtWhen, HELP, inr, NOTES, STEPS, track, type T
    rajkamalprakashan.com/track. ?awb=<number> tracks it straight away (and the URL keeps the last number tracked).
    "Your recent orders" lists the orders saved in this browser (localStorage "rk-orders", unless signed out:
    "rk-signed-in" false), read after hydration; the server renders the sign-in prompt in its place, as for a visitor
-   with no orders. The field is uncontrolled, so public/kt/forms.js keeps upper-casing / filtering what is typed. */
+   with no orders. The field is uncontrolled, so the site's form rules (src/components/site/forms) keep upper-casing / filtering what is typed. */
 
 function ordersFrom(signedRaw: string | null, ordersRaw: string | null): Order[] {
   if (parse<boolean>(signedRaw, true) === false) return [];

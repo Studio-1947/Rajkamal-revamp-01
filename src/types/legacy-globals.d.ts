@@ -73,8 +73,6 @@ interface Window {
   RK_GENRES?: readonly { name: string; slug: string; key: string }[];
   /** the All Books menu's themes, their genres in menu order (src/lib/genres.ts) */
   RK_GENRE_THEMES?: readonly { name: string; items: { name: string; slug: string; key: string }[] }[];
-  /** public/books/books-data.js, loaded on demand by the drawers and the phone search: id rows by collection */
-  RK_COLLECTIONS?: Record<string, { name: string; books: [title: string, author: string, price: number, off: number, id: string][] }>;
   SpeechRecognition?: new () => SpeechRecognitionLike;
   webkitSpeechRecognition?: new () => SpeechRecognitionLike;
 }

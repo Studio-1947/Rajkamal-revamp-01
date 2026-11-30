@@ -11,7 +11,7 @@ import type { CatalogueRow } from "@/lib/types";
    the order records it in this browser (sessionStorage "rk-last-order" for the confirmation page, localStorage
    "rk-orders" for My Account / tracking), empties the cart and opens /books/order/?id=…
    The cart is localStorage "rk-cart" (src/lib/store.ts), read after hydration. Inputs are
-   uncontrolled, so public/kt/forms.js keeps filtering what can be typed; the PIN lookup fills City / State in place. */
+   uncontrolled, so the site's form rules (src/components/site/forms) keep filtering what can be typed; the PIN lookup fills City / State in place. */
 
 type Note = { text: string; kind: "" | "busy" | "ok" | "warn" };
 

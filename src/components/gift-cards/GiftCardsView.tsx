@@ -7,7 +7,7 @@ import { DEFAULT_AMT, emailOk, inr, inRange, nameOk, newGiftCard, PRESETS, type 
 
 /* Gift cards (was public/gift-cards/gift-cards.js). Design preview: no payment is taken; a card bought as a code can be
    added to the account's gift cards (localStorage "rk-giftcards", only when signed in: "rk-signed-in" not false).
-   Inputs are uncontrolled, so public/kt/forms.js keeps filtering what can be typed (digits in the amount, letters in
+   Inputs are uncontrolled, so the site's form rules (src/components/site/forms) keep filtering what can be typed (digits in the amount, letters in
    names); their messages and the live card preview are React state. */
 
 const LOGO = "/kt/assets/logo/rkp-logo-text-only-white.svg";

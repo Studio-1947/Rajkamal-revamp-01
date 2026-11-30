@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { getSnapshot, type StoreSnapshot } from "@/lib/store";
-import { addDrawerCss, loadBooks } from "./books";
+import { addDrawerCss, loadBooks, loadedCollections } from "./books";
 
 /* Open / close mechanics shared by the cart and wishlist drawers (was books/cart.js and books/wishlist.js): a drawer
    on laptops, a bottom sheet on phones that can be made full screen. The drawer is added to <body> the first time it
@@ -54,7 +54,7 @@ export function createDrawer(opts: { restoreFocus: boolean }) {
         addDrawerCss();
         set({ built: true });
       }
-      if (!window.RK_COLLECTIONS) {
+      if (!loadedCollections()) {
         void loadBooks().then(() => d.open(full));
         return;
       }

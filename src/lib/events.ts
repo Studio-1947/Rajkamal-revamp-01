@@ -1,28 +1,14 @@
 import "server-only";
-import { loadGlobals } from "./legacy-data";
+import { EVENT_FORM, EVENTS, type RawEvent } from "@/data/events";
 import { statusAt, type EventDetail, type EventForm, type EventItem, type EventStatus } from "@/components/events/logic";
 
-/* Events data, read from the file the static page loaded (public/events/events-data.js). The date helpers are
+/* Events data (src/data/events.ts). The date helpers are
    ported from public/events/ev-utils.js, (the static file is gone: every page that used it is React now). */
-
-interface RawEvent {
-  id: string;
-  title: string;
-  sub: string;
-  venue: string;
-  city: string;
-  imgs: string[];
-  tags: string[];
-  register?: boolean;
-  start: string;
-  end: string;
-  [k: string]: unknown;
-}
 
 /** The site's events are in India: the server reads "now" on Indian time, the zone the event times are written in. */
 const ZONE = "Asia/Kolkata";
 
-const getRaw = () => (loadGlobals(["events/events-data.js"]).RK_EVENTS as RawEvent[] | undefined) ?? [];
+const getRaw = () => EVENTS;
 
 /* Event times are zone-less local times; parsing and formatting them in the same (server) zone gives the wall clock
    as written, whatever that zone is. */
@@ -46,7 +32,7 @@ function block(e: RawEvent) {
   };
 }
 
-/** a photo path from events-data.js ("img/x.jpg", relative to /events/) made root-absolute */
+/** an event photo's path ("img/x.jpg", relative to /events/) made root-absolute */
 const abs = (src: string) => (/^([a-z]+:)?\/\//i.test(src) || src.startsWith("/") ? src : new URL(src, "http://x/events/").pathname);
 
 export function getEvents(): EventItem[] {
@@ -102,10 +88,10 @@ function detailOf(e: RawEvent): EventDetail {
     id: e.id,
     title: e.title,
     sub: e.sub,
-    desc: (e.desc as string[] | undefined) ?? [],
+    desc: e.desc ?? [],
     venue: e.venue,
     city: e.city,
-    map: (e.map as string | null | undefined) || null,
+    map: e.map || null,
     imgs: e.imgs.map(abs),
     tags: e.tags,
     register: !!e.register,
@@ -130,10 +116,9 @@ export function statusesNow(events: { id: string; start: string; end: string }[]
   return Object.fromEntries(events.map((e) => [e.id, statusAt(e, now)]));
 }
 
-/** The registration form's option lists (RK_EVENT_FORM in events-data.js). */
+/** The registration form's option lists. */
 export function getEventForm(): EventForm {
-  const f = loadGlobals(["events/events-data.js"]).RK_EVENT_FORM as Partial<EventForm> | undefined;
-  return { categories: f?.categories ?? [], heard: f?.heard ?? [] };
+  return { categories: EVENT_FORM.categories, heard: EVENT_FORM.heard };
 }
 
 /** ?id= as the page got it (its first value), or null */

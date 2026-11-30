@@ -2,11 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import type { CatalogueRow } from "@/lib/types";
-import { hideOnError, loadBooks, useBooksReady } from "./books";
+import { hideOnError, loadBooks, loadedCollections, useBooksReady } from "./books";
 import { createStore, sheetCue } from "./sheet";
 
 /* Phones: the Explore sheet from the tab bar. A real search box that finds books by title or author as you type
-   (books-data.js is loaded on demand); results appear ABOVE the box, so the sheet stays where it is and the box stays
+   (the catalogue is loaded on demand); results appear ABOVE the box, so the sheet stays where it is and the box stays
    under the thumb. When the on-screen keyboard opens, the sheet is lifted just above it. Below: browse tiles. */
 
 const explore = createStore({
@@ -40,7 +40,7 @@ type Entry = { b: CatalogueRow; k: string; hay: string };
 let index: Entry[] | null = null;
 function books() {
   if (index) return index;
-  const C = window.RK_COLLECTIONS || {},
+  const C = loadedCollections() || {},
     seen: Record<string, 1> = {},
     all: Entry[] = [];
   Object.keys(C).forEach((k) =>

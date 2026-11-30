@@ -52,15 +52,9 @@ export function AddressModal({ a, close, save }: { a: Address | null; close: () 
                 ))}
               </div>
             </div>
-            <label>Full name<input name="name" defaultValue={v(a, "name")} required autoComplete="name" /></label>
-            <label>Phone<input name="phone" defaultValue={v(a, "phone")} inputMode="tel" required autoComplete="tel" /></label>
             <label>Full name<input name="name" defaultValue={v(a, "name")} required autoComplete="name" data-rule="name" placeholder="Enter full name" /></label>
             <label>Phone<input name="phone" defaultValue={v(a, "phone")} inputMode="tel" required autoComplete="tel" data-rule="phone" placeholder="10-digit mobile number" /></label>
             <label className="acc-span2">Address<input name="line1" defaultValue={v(a, "line1")} required autoComplete="address-line1" placeholder="House no., street, area" /></label>
-            <label className="acc-span2">Landmark (optional)<input name="line2" defaultValue={v(a, "line2")} autoComplete="address-line2" /></label>
-            <label>City<input name="city" defaultValue={v(a, "city")} required autoComplete="address-level2" /></label>
-            <label>State<input name="state" defaultValue={v(a, "state")} required autoComplete="address-level1" /></label>
-            <label>Pincode<input name="pin" defaultValue={v(a, "pin")} required inputMode="numeric" pattern="[0-9]{6}" autoComplete="postal-code" placeholder="6-digit PIN" /></label>
             <label className="acc-span2">Landmark (optional)<input name="line2" defaultValue={v(a, "line2")} autoComplete="address-line2" placeholder="Nearby landmark" /></label>
             <label>City<input name="city" defaultValue={v(a, "city")} required autoComplete="address-level2" data-rule="name" placeholder="City" /></label>
             <label>State<input name="state" defaultValue={v(a, "state")} required autoComplete="address-level1" data-rule="name" placeholder="State" /></label>

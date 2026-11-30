@@ -106,7 +106,7 @@ export interface FieldDef {
 /** per field name: its error ("" once it passed). A field that was never checked has no entry (no aria-invalid / role). */
 export type Checks = Record<string, string>;
 
-/* the attributes public/kt/forms.js gives these fields (it still filters what can be typed into them) */
+/* the attributes the site's form rules give these fields (src/components/site/forms; they still filter what can be typed) */
 const RULE_ATTRS = {
   tel: { maxLength: 16 },
   name: { autoCapitalize: "words", spellCheck: false },

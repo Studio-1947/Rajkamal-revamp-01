@@ -1,29 +1,35 @@
 import { useSyncExternalStore } from "react";
+import type { CatalogueCollection } from "@/data/catalogue";
 import type { CatalogueRow } from "@/lib/types";
 
-/* The book list the cart / wishlist drawers and the phone search need on the client: public/books/books-data.js
-   (window.RK_COLLECTIONS), loaded on demand the first time one of them opens, as cart.js / mobile-nav.js did. */
+/* The book list the cart / wishlist drawers and the phone search need on the client: the catalogue (src/data/catalogue.ts,
+   no imprint shelves, as books-data.js was), loaded on demand the first time one of them opens. It is a separate chunk
+   (dynamic import), so it stays out of every page's bundle. */
 
-const SRC = "/books/books-data.js?v=4";
+let collections: Record<string, CatalogueCollection> | null = null;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
 
-/** loads books-data.js once (resolves at once when it is already on the page) */
+/** loads the catalogue once (resolves at once when it is already loaded) */
 export function loadBooks(): Promise<void> {
-  if (window.RK_COLLECTIONS) return Promise.resolve();
-  return (loading ??= new Promise<void>((resolve) => {
-    const s = document.createElement("script");
-    s.src = SRC;
-    s.onload = () => {
+  if (collections) return Promise.resolve();
+  return (loading ??= import("@/data/catalogue").then(
+    (m) => {
+      collections = m.COLLECTIONS;
       lookup = null;
       listeners.forEach((l) => l());
-      resolve();
-    };
-    document.head.appendChild(s);
-  }));
+    },
+    (err: unknown) => {
+      loading = null;
+      throw err;
+    },
+  ));
 }
 
-/** true once window.RK_COLLECTIONS is there */
+/** the catalogue: slug → collection, or null until loadBooks() has loaded it */
+export const loadedCollections = () => collections;
+
+/** true once the catalogue is loaded */
 export function useBooksReady(): boolean {
   return useSyncExternalStore(
     (l) => {
@@ -32,7 +38,7 @@ export function useBooksReady(): boolean {
         listeners.delete(l);
       };
     },
-    () => !!window.RK_COLLECTIONS,
+    () => !!collections,
     () => false,
   );
 }
@@ -41,10 +47,10 @@ let lookup: Record<string, CatalogueRow> | null = null;
 /** book id → its row (the first collection that lists it) */
 export function bookLookup(): Record<string, CatalogueRow> {
   if (lookup) return lookup;
-  const C = window.RK_COLLECTIONS || {},
+  const C = collections || {},
     o: Record<string, CatalogueRow> = {};
   Object.keys(C).forEach((k) => C[k].books.forEach((b) => (o[b[4]] ??= b)));
-  if (window.RK_COLLECTIONS) lookup = o;
+  if (collections) lookup = o;
   return o;
 }
 

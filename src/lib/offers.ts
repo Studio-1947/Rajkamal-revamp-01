@@ -1,5 +1,5 @@
 import "server-only";
-import { loadGlobals } from "./legacy-data";
+import { COLLECTIONS } from "@/data/catalogue";
 
 /* Offers page (/offers/, Kitab Teras): the thumbnails (was public/offers/script.js), where each opens
    (kt/cards-link.js), how phones zoom into each picture (kt/card-focus.js), and the three spend tiers. */
@@ -64,10 +64,10 @@ export function getOfferCards(): OfferCard[] {
   });
 }
 
-/** book id → price, for every book in the collections (the tier that the visitor's picks unlock is worked out from these) */
+/** book id → price, for every book in the catalogue (no imprint shelves: the page loaded only books-data.js; the tier that the visitor's picks unlock is worked out from these) */
 export function getOfferPrices(): Record<string, number> {
   const prices: Record<string, number> = {};
-  const C = loadGlobals(["books/books-data.js"]).RK_COLLECTIONS ?? {};
+  const C = COLLECTIONS;
   for (const k of Object.keys(C)) for (const b of C[k].books) prices[b[4]] = b[2];
   return prices;
 }

@@ -1,57 +1,21 @@
 import "server-only";
+import { AUTHORS } from "@/data/authors";
+import { bookDetailWithImprints, type BookDetail } from "@/data/book-detail";
+import { CATEGORIES } from "@/data/categories";
+import { FORMATS, type BookFormat, type BookFormats, type BookPerson } from "@/data/formats";
+import { collectionsWithImprints } from "@/data/publications";
 import { productHref, rowToCard } from "./catalogue";
-import { loadGlobals } from "./legacy-data";
 import type { BookCardData, CatalogueRow } from "./types";
 
 /* Book page (/books/product/?id=<book>&c=<collection>&from=<page>): same rules as the old public/books/product/product.js.
-   Data: catalogue row (books-data.js), description (books-detail.js), formats + contributors (books-formats.js). */
-
-/* the data scripts the static page loaded, in its order (kt/book-card.js is the React <BookCard /> now) */
-const FILES = [
-  "books/books-data.js",
-  "books/books-cats.js",
-  "books/books-detail.js",
-  "authors/authors-data.js",
-  "publications/publications-data.js",
-  "books/books-formats.js",
-];
+   Data: catalogue row (catalogue + imprint shelves), description (book details, plus the imprint books'), formats +
+   contributors (formats), as the static page loaded them (books-data, books-cats, books-detail, authors-data,
+   publications-data, books-formats). */
 
 const OFFER_PAGES = /^(offers|kt[23]|mobile)$/;
 const COVERS = "/books/covers/";
 
 type Val = string | number | null | undefined;
-/** [live-site id (null when unknown), name, photo URL] */
-type RawPerson = [string | null, string, string];
-interface RawFormat {
-  t: string;
-  p?: number | null;
-  m?: number | null;
-  isbn?: Val;
-  ed?: Val;
-  year?: Val;
-  reprint?: Val;
-  wt?: Val;
-  dim?: Val;
-  stock?: number | null;
-  pub?: Val;
-  publisher?: Val;
-  def?: boolean;
-  imgs?: string[];
-  links?: [string, string][];
-  missing?: boolean;
-}
-interface RawFormats {
-  fmt?: RawFormat[];
-  au?: RawPerson[];
-  edr?: RawPerson[];
-  tr?: RawPerson[];
-  pages?: Val;
-  lang?: Val;
-  cats?: string[];
-}
-type RawDetail = Partial<Record<"desc" | "cat" | "fmt" | "isbn" | "ed" | "year" | "reprint" | "wt" | "dim" | "pages" | "lang", Val>> & {
-  stock?: number;
-};
 
 /** A contributor, with where their name links to. */
 export interface PersonView {
@@ -122,9 +86,9 @@ const blank = (v: Val) => v == null || v === "";
 
 const CORE = ["Paperback", "Hardcover", "E-Book"];
 const coreName = (t: string) => (/^paperback/i.test(t) ? "Paperback" : /^hardcover/i.test(t) ? "Hardcover" : /e-?book/i.test(t) ? "E-Book" : null);
-const isEbook = (f: RawFormat) => /e-?book/i.test(f.t);
-const offOf = (f: RawFormat) => (f.m && f.p && f.m > f.p ? Math.round(((f.m - f.p) / f.m) * 100) : 0);
-const inStockOf = (f: RawFormat) => isEbook(f) || f.stock == null || f.stock > 0;
+const isEbook = (f: BookFormat) => /e-?book/i.test(f.t);
+const offOf = (f: BookFormat) => (f.m && f.p && f.m > f.p ? Math.round(((f.m - f.p) / f.m) * 100) : 0);
+const inStockOf = (f: BookFormat) => isEbook(f) || f.stock == null || f.stock > 0;
 const initials = (n: string) =>
   n
     .replace(/'[^']*'/g, "")
@@ -135,13 +99,12 @@ const initials = (n: string) =>
     .join("");
 
 export function getProduct(params: Params): ProductView {
-  const G = loadGlobals(FILES);
-  const C = G.RK_COLLECTIONS ?? {};
-  const D = (G.RK_DETAIL ?? {}) as Record<string, RawDetail>;
-  const cats = G.RK_CATS ?? {};
-  const ALLF = (G.RK_FORMATS ?? {}) as Record<string, RawFormats>;
+  const C = collectionsWithImprints();
+  const D = bookDetailWithImprints();
+  const cats = CATEGORIES;
+  const ALLF = FORMATS;
   const OURS: Record<string, { id: string }> = {};
-  for (const a of (G.RK_AUTHORS ?? []) as { id: string; src: string }[]) OURS[a.src] = a;
+  for (const a of AUTHORS) OURS[a.src] = a;
 
   const id = one(params.id) ?? null;
   const from = one(params.from) || "home";
@@ -152,14 +115,14 @@ export function getProduct(params: Params): ProductView {
   for (const k of Object.keys(C)) for (const b of C[k].books) if (!found && b[4] === id) [found, foundCol] = [b, k];
   if (!found || id == null) return { found: false, docTitle: "Book" };
 
-  const F: RawFormats = ALLF[id] ?? {};
-  const d: RawDetail = D[id] ?? {};
+  const F: BookFormats = ALLF[id] ?? {};
+  const d: BookDetail = D[id] ?? {};
   const title = found[0];
   const slug = cslug != null && Object.hasOwn(C, cslug) ? cslug : foundCol;
   const col = C[slug];
 
   /* ---- formats: the live page's variants; without data, one format built from the catalogue row ---- */
-  const formats: RawFormat[] =
+  const formats: BookFormat[] =
     F.fmt && F.fmt.length
       ? F.fmt.slice()
       : [
@@ -185,14 +148,14 @@ export function getProduct(params: Params): ProductView {
      "Not available". Magazines / text books / combos keep just their own format. */
   if (formats.some((f) => coreName(f.t)))
     for (const n of CORE) if (!formats.some((f) => coreName(f.t) === n)) formats.push({ t: n, missing: true });
-  const rank = (f: RawFormat) => {
+  const rank = (f: BookFormat) => {
     const x = CORE.indexOf(coreName(f.t) ?? "");
     return x < 0 ? 9 : x;
   };
   formats.sort((a, b) => rank(a) - rank(b));
 
   /* ---- contributors: our author pages for the 20 featured authors, otherwise the live author page ---- */
-  const person = (p: RawPerson): PersonView => {
+  const person = (p: BookPerson): PersonView => {
     const ours = p[0] != null ? OURS[p[0]] : undefined;
     return {
       name: p[1],
@@ -202,13 +165,13 @@ export function getProduct(params: Params): ProductView {
       initials: initials(p[1]),
     };
   };
-  const rawAuthors: RawPerson[] =
+  const rawAuthors: BookPerson[] =
     F.au && F.au.length
       ? F.au
       : String(found[1] || "")
           .split(/\s*,\s*/)
           .filter(Boolean)
-          .map((n): RawPerson => [null, n, ""]);
+          .map((n): BookPerson => [null, n, ""]);
   const authors = rawAuthors.map(person);
   const editors = (F.edr ?? []).map(person);
   const translators = (F.tr ?? []).map(person);
@@ -217,7 +180,7 @@ export function getProduct(params: Params): ProductView {
   const pages = F.pages || d.pages;
   const lang = F.lang || d.lang;
 
-  const details = (f: RawFormat): DetailRow[] => {
+  const details = (f: BookFormat): DetailRow[] => {
     const rows: [string, Val | PersonView[]][] = [
       ["Author", authors.length ? authors : null],
       ["Editor", editors.length ? editors : null],
@@ -292,7 +255,7 @@ export function getProduct(params: Params): ProductView {
   };
 
   /* ---- related books (shared book card) ---- */
-  const card = (b: CatalogueRow, c: string) => rowToCard(b, productHref(b[4], c, from), { cats, detail: G.RK_DETAIL ?? {} });
+  const card = (b: CatalogueRow, c: string) => rowToCard(b, productHref(b[4], c, from), { cats, detail: D });
 
   /* more books by the same author(s): every other catalogue book that shares an author — matched on the live site's
      author id (books-formats.js) or, failing that, the author's name */

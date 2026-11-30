@@ -1,11 +1,10 @@
 import type { ReactNode } from "react";
-import { LegacyScripts } from "./LegacyScripts";
 import { SiteChrome } from "./SiteChrome";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
 /* The page shell every route group's root layout renders: <html>, fonts, the static site's stylesheets, header,
-   footer and the site-wide scripts. Each route group exists because the CSS keys off per-page body classes.
+   footer and the site-wide UI. Each route group exists because the CSS keys off per-page body classes.
    The two offer landing pages (Offers, Hindi Pakhwada) pass their own `base` stylesheets (no hp.css / books.css),
    the lighter font set they always had, and Offers opens in the dark theme. */
 
@@ -61,7 +60,6 @@ export function SiteDocument({
         {children}
         <SiteFooter />
         <SiteChrome />
-        <LegacyScripts />
       </body>
     </html>
   );

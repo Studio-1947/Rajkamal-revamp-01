@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from "react";
 
 /* Phone header state shared by the burger, the menu panel and the header search (was public/kt/mobile-nav.js):
-   the burger menu is open / the search field is expanded. The header itself is server markup that
-   public/kt/all-books.js also changes, so its "menu-open" / "search-open" classes are set on the element directly. */
+   the burger menu is open / the search field is expanded. The <header> element is server markup, so its "menu-open" /
+   "search-open" classes are set on the element directly. */
 
 export const PHONE = "(max-width: 720px)";
 

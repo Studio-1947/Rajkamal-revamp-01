@@ -230,7 +230,7 @@ function LetterIndex({
     setOpen(on);
   }, [openForLetter]);
 
-  /* lets kt/strip.js re-measure the letter row */
+  /* lets the chip strip (src/components/strip) re-measure the letter row */
   useEffect(() => {
     window.dispatchEvent(new Event("resize"));
   }, [open]);
