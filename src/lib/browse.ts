@@ -1,11 +1,10 @@
 import "server-only";
-import { COLLECTIONS } from "@/data/catalogue";
-import { LIVE_COLLECTIONS, type LiveCollection } from "@/data/live-collections";
-import { IMPRINTS, type Imprint } from "@/data/publications";
 import { GENRE_THEMES } from "./genres";
-import { getGenres } from "./legacy-data";
+import { getGenres, loadGlobals } from "./legacy-data";
+import type { Collection } from "./types";
 
-/* View data for the Categories, Collections and Publications pages (src/data/). */
+/* View data for the Categories, Collections and Publications pages, read from the same public/ scripts their static
+   pages loaded (books/books-data.js, collections/collections-data.js, publications/publications-data.js). */
 
 /* ---------- Categories ---------- */
 
@@ -32,6 +31,14 @@ export function getGenreThemes(): GenreTheme[] {
 export const genreCount = () => getGenres().length;
 
 /* ---------- Collections ---------- */
+
+interface LiveCollection {
+  slug: string;
+  name: string;
+  img?: boolean;
+  local?: string;
+  path?: string;
+}
 
 export interface LocalShelf {
   slug: string;
@@ -62,16 +69,16 @@ const SITE = "https://www.rajkamalprakashan.com";
 
 /** Same as public/collections/collections.js, with its relative links made root-absolute. */
 export function getCollectionsView(): CollectionsView {
-  /* the static page loaded books-data.js and collections-data.js: the catalogue without the imprint shelves */
-  const C = COLLECTIONS;
-  const live = LIVE_COLLECTIONS.map((x) => ({ ...x }));
+  const g = loadGlobals(["books/books-data.js", "collections/collections-data.js"]);
+  const C = (g.RK_COLLECTIONS ?? {}) as Record<string, Collection>;
+  const live = ((g.RK_LIVE_COLLECTIONS ?? []) as LiveCollection[]).map((x) => ({ ...x }));
 
-  /* in this offer: every collection except imprint shelves (none here; collectionsWithImprints() has them) */
+  /* in this offer: every collection except the imprint shelves added by publications-data.js */
   const local = Object.keys(C)
     .filter((k) => k.indexOf("imprint-") !== 0)
     .map((k) => ({ slug: k, name: C[k].name, covers: C[k].books.slice(0, 3).map((b) => b[4]), count: C[k].books.length }));
 
-  /* a live collection we also have (same slug in the catalogue) opens our own page; so does Offers */
+  /* a live collection we also have (same slug in books-data.js) opens our own page; so does Offers */
   for (const x of live) if (!x.local && C[x.slug]) x.local = x.slug;
   const link = (x: LiveCollection): LiveLink => ({
     slug: x.slug,
@@ -91,6 +98,12 @@ export function getCollectionsView(): CollectionsView {
 
 /* ---------- Publications ---------- */
 
-export type { Imprint };
+export interface Imprint {
+  id: string;
+  name: string;
+  hi: string;
+  parent: string | null;
+  count: number;
+}
 
-export const getImprints = (): Imprint[] => IMPRINTS;
+export const getImprints = () => (loadGlobals(["publications/publications-data.js"]).RK_IMPRINTS ?? []) as Imprint[];

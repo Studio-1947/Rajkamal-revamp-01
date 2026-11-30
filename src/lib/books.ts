@@ -1,14 +1,13 @@
 import "server-only";
-import { CATEGORIES } from "@/data/categories";
-import { FACETS } from "@/data/facets";
-import { collectionsWithImprints, IMPRINT_DETAIL } from "@/data/publications";
 import { productHref, rowToCard } from "./catalogue";
-import { getGenres } from "./legacy-data";
+import { getGenres, loadGlobals } from "./legacy-data";
 import type { BookCardData, CatalogueRow, Collection } from "./types";
 
 /* All Books page (/books/): one collection, a genre, or the whole catalogue, chosen by the query string
    (same rules as the old public/books/books.js). */
 
+/* the data scripts the static page loaded, in its order */
+const FILES = ["books/books-data.js", "books/books-cats.js", "publications/publications-data.js", "books/books-facets.js"];
 
 const DEFAULT_SLUG = "khud-se-judein";
 const OFFER_PAGES = /^(offers|kt[23]|mobile)$/;
@@ -45,12 +44,11 @@ type Params = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 export function getCatalogue(params: Params): CatalogueView {
-  /* the data the static page loaded (books-data, books-cats, publications-data, books-facets): the catalogue with the
-     imprint shelves, and only the imprint books' details (it had no books-detail.js) */
-  const data = collectionsWithImprints();
-  const cats = CATEGORIES;
-  const detail = IMPRINT_DETAIL;
-  const facets = FACETS;
+  const G = loadGlobals(FILES);
+  const data = G.RK_COLLECTIONS ?? {};
+  const cats = G.RK_CATS ?? {};
+  const detail = G.RK_DETAIL ?? {};
+  const facets = G.RK_FACETS ?? {};
 
   const slug = one(params.c) || DEFAULT_SLUG;
   const from = one(params.from) || "home";

@@ -1,11 +1,21 @@
 import "server-only";
-import { CATEGORIES } from "@/data/categories";
-import { collectionsWithImprints, IMPRINT_DETAIL, IMPRINTS } from "@/data/publications";
 import { productHref, rowToCard } from "./catalogue";
+import { loadGlobals } from "./legacy-data";
 import type { BookCardData } from "./types";
 
 /* The imprint page (/publications/imprint/?id=<imprint>): logo, title count and the imprint's books in this offer
-   (its 'imprint-<id>' collection, src/data/publications.ts). Same rules as public/publications/imprint/imprint.js. */
+   (the 'imprint-<id>' collection added by publications-data.js). Same rules as public/publications/imprint/imprint.js. */
+
+/* the data scripts the static page loaded, in its order (minus kt/book-card.js, the card renderer) */
+const FILES = ["books/books-data.js", "books/books-cats.js", "publications/publications-data.js"];
+
+interface LegacyImprint {
+  id: string;
+  name: string;
+  hi: string | null;
+  parent: string | null;
+  count: number;
+}
 
 export interface ImprintView {
   id: string;
@@ -25,14 +35,13 @@ const n = (v: number) => v.toLocaleString("en-IN");
 
 /** The imprint with this id, or null (the page then says "Imprint not found"). */
 export function getImprint(id: string | null): ImprintView | null {
-  const I = IMPRINTS;
+  const g = loadGlobals(FILES);
+  const I = (g.RK_IMPRINTS ?? []) as LegacyImprint[];
   const x = I.find((i) => i.id === id);
   if (!x) return null;
   const col = `imprint-${x.id}`;
-  /* the data the static page loaded (books-data, books-cats, publications-data): the catalogue with the imprint
-     shelves, and only the imprint books' details (it had no books-detail.js) */
-  const rows = collectionsWithImprints()[col]?.books ?? [];
-  const ctx = { cats: CATEGORIES, detail: IMPRINT_DETAIL };
+  const rows = g.RK_COLLECTIONS?.[col]?.books ?? [];
+  const ctx = { cats: g.RK_CATS ?? {}, detail: g.RK_DETAIL ?? {} };
   return {
     id: x.id,
     name: x.name,

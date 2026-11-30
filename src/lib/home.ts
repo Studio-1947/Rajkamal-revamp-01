@@ -1,13 +1,9 @@
 import "server-only";
-import { CATEGORIES } from "@/data/categories";
-import { COLLECTIONS } from "@/data/catalogue";
-import { HOME } from "@/data/home";
-import { publisherOf } from "@/data/publishers";
+import { getCategories, getCollections, getHomeData, publisherOf } from "./legacy-data";
 import { monthKey, timelineStops, type TimelineStop } from "./months";
 import type { BookCardData, HomeBook, SearchEntry } from "./types";
 
-/* Homepage view data, built on the server from the site's data (src/data/; same rules as the old static homepage script).
-   The static homepage loaded the catalogue without the imprint shelves, so COLLECTIONS, not collectionsWithImprints(). */
+/* Homepage view data, built on the server from the site's data files (same rules as the old static homepage script). */
 
 const LIVE_SITE = "https://www.rajkamalprakashan.com";
 
@@ -32,7 +28,7 @@ export interface ShelfData {
   timeline: TimelineStop[] | null;
 }
 
-/** The homepage data's image paths (src/data/home.ts): "img/…" lives in /home/, "../books/…" in /books/, anything else is already a URL. */
+/** home-data.js image paths: "img/…" lives in /home/, "../books/…" in /books/, anything else is already a URL. */
 function homeImg(p: string): string {
   if (p.startsWith("img/")) return "/home/" + p;
   if (p.startsWith("../books/")) return p.slice(2);
@@ -42,7 +38,7 @@ function homeImg(p: string): string {
 /** book id → collection slug, for books that have a product page on this site */
 function localBooks(): Record<string, string> {
   const local: Record<string, string> = {};
-  for (const [slug, c] of Object.entries(COLLECTIONS)) for (const b of c.books) local[b[4]] = slug;
+  for (const [slug, c] of Object.entries(getCollections())) for (const b of c.books) local[b[4]] = slug;
   return local;
 }
 
@@ -67,7 +63,7 @@ function toCard(b: HomeBook, local: Record<string, string>, today: Date): BookCa
 }
 
 export function getShelves(today = new Date()): ShelfData[] {
-  const H = HOME;
+  const H = getHomeData();
   const local = localBooks();
   return Object.entries(H.sections).map(([name, books]) => {
     const [eyebrow, heading, slug] = TITLES[name] ?? ["", name, ""];
@@ -86,7 +82,7 @@ export function getShelves(today = new Date()): ShelfData[] {
 }
 
 export function getTiles() {
-  return HOME.tiles.map((t) => ({
+  return getHomeData().tiles.map((t) => ({
     name: t.name,
     href: `/books/?c=${encodeURIComponent(t.slug)}&from=home`,
   }));
@@ -94,10 +90,10 @@ export function getTiles() {
 
 /** Title / author / category / publisher index for the hero search. */
 export function getSearchIndex(): SearchEntry[] {
-  const cats = CATEGORIES;
+  const cats = getCategories();
   const out: SearchEntry[] = [];
   const seen = new Set<string>(); // a book can sit in several collections; its first one is the link target
-  for (const [slug, c] of Object.entries(COLLECTIONS)) {
+  for (const [slug, c] of Object.entries(getCollections())) {
     for (const [title, author, price, , id] of c.books) {
       if (seen.has(id)) continue;
       seen.add(id);
