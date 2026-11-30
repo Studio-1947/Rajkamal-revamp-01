@@ -1,30 +1,12 @@
 import "server-only";
+import { AUTHOR_TAGS, AUTHORS, type Author } from "@/data/authors";
+import { COLLECTIONS } from "@/data/catalogue";
+import { CATEGORIES } from "@/data/categories";
 import { productHref, rowToCard } from "./catalogue";
-import { loadGlobals } from "./legacy-data";
 import type { BookCardData, CatalogueRow } from "./types";
 
-/* The author page (/authors/author/?id=<author>): a profile from authors-data.js plus every book by them in the
-   catalogue (books-data.js). Same rules as the static public/authors/author/author.js. */
-
-/* the data scripts the static page loaded, in its order (minus kt/book-card.js, the card renderer) */
-const FILES = ["books/books-data.js", "books/books-cats.js", "authors/authors-data.js"];
-
-interface LegacyAuthor {
-  id: string;
-  src: string;
-  name: string;
-  hi: string;
-  born: number;
-  died?: number;
-  place?: string;
-  role: string;
-  tags: string[];
-  books: number;
-  bio: string[];
-  awards: string[];
-  works: string[];
-  match: string[];
-}
+/* The author page (/authors/author/?id=<author>): a profile from src/data/authors.ts plus every book by them in the
+   catalogue. Same rules as the static public/authors/author/author.js. */
 
 /** a small "You may also like" card */
 export interface MoreAuthor {
@@ -59,20 +41,11 @@ export interface AuthorView {
   more: MoreAuthor[];
 }
 
-function globals() {
-  const g = loadGlobals(FILES);
-  return {
-    authors: (g.RK_AUTHORS ?? []) as LegacyAuthor[],
-    tags: (g.RK_AUTHOR_TAGS ?? []) as [string, string][],
-    collections: g.RK_COLLECTIONS ?? {},
-    cats: g.RK_CATS ?? {},
-    detail: g.RK_DETAIL ?? {},
-  };
-}
-
 /** The author with this id, or null (the page then says "Author not found"). */
 export function getAuthor(id: string | null): AuthorView | null {
-  const { authors: A, tags, collections: C, cats, detail } = globals();
+  /* the data the static page loaded (books-data, books-cats, authors-data): the catalogue without the imprint shelves,
+     and no book details (so no stock / detail category on the cards) */
+  const A: Author[] = AUTHORS, tags = AUTHOR_TAGS, C = COLLECTIONS, cats = CATEGORIES;
   const idx = A.findLastIndex((a) => a.id === id);
   if (idx < 0) return null;
   const a = A[idx];
@@ -116,7 +89,7 @@ export function getAuthor(id: string | null): AuthorView | null {
       return { title: w, href: hit ? prod(hit) : null };
     }),
     live: `https://www.rajkamalprakashan.com/authors/${a.src}`,
-    books: found.map((x) => rowToCard(x.b, prod(x), { cats, detail })),
+    books: found.map((x) => rowToCard(x.b, prod(x), { cats, detail: {} })),
     prev: { id: prev.id, name: prev.name },
     next: { id: next.id, name: next.name },
     more,

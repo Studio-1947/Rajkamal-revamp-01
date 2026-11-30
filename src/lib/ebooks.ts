@@ -1,19 +1,10 @@
 import "server-only";
-import { loadGlobals } from "./legacy-data";
 import { stateFrom, type EbookDetail, type EbookGenre, type EbookItem, type EbookState } from "@/components/ebooks/logic";
+import { EBOOK_GENRES, EBOOKS } from "@/data/ebooks";
 
-/* E-Books listing data, read from the same file the static page loaded (public/ebooks/ebooks-data.js). */
+/* E-Books listing and e-book page data (src/data/ebooks.ts). */
 
-interface RawEbook extends EbookItem {
-  [k: string]: unknown;
-}
-
-function load() {
-  const g = loadGlobals(["ebooks/ebooks-data.js"]);
-  const books = (g.RK_EBOOKS as RawEbook[] | undefined) ?? [];
-  const genres = (g.RK_EBOOK_GENRES as EbookGenre[] | undefined) ?? [];
-  return { books, genres };
-}
+const load = () => ({ books: EBOOKS, genres: EBOOK_GENRES });
 
 /** The e-books with only the fields the listing uses (keeps the descriptions out of the page's client data). */
 export function getEbookListing(): { ebooks: EbookItem[]; genres: EbookGenre[] } {
@@ -40,6 +31,6 @@ export function getEbookPage(id: string | null): { book: EbookDetail; genre: str
   const genreName = Object.fromEntries(genres);
   const more = books.filter((x) => x !== b).map((x) => ({ x, s: (x.g === b.g ? 2 : 0) + (x.a === b.a ? 1 : 0) }))
     .sort((p, q) => q.s - p.s).slice(0, 5).map(({ x: { id, t, a, p, g, year } }) => ({ id, t, a, p, g, year }));
-  const { src, isbn, pages, pub, ed, kindle, google, print, desc } = b as RawEbook & EbookDetail;
+  const { src, isbn, pages, pub, ed, kindle, google, print, desc } = b;
   return { book: { id: b.id, t: b.t, a: b.a, p: b.p, g: b.g, year: b.year, src, isbn, pages, pub, ed, kindle, google, print: print || null, desc: desc ?? [] }, genre: genreName[b.g] ?? "", more, genreName };
 }
