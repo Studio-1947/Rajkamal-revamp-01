@@ -32,6 +32,9 @@ export function SiteChrome() {
       if (a.getAttribute("href") !== "#" && a.pathname === location.pathname) a.setAttribute("aria-current", "page");
     });
 
+    /* the account button is marked on the account page (as the static page's header was) */
+    if (location.pathname.startsWith("/account/")) document.querySelector(".pill-btn--account")?.classList.add("is-here");
+
     /* header search: the rolling "Search by Books / Authors / Publishers" hint hides while typing */
     const input = document.getElementById("searchInput") as HTMLInputElement | null;
     const hint = document.getElementById("searchScrollText");

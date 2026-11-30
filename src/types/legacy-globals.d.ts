@@ -9,6 +9,18 @@ interface RKStoreApi {
   /** native share sheet where there is one, otherwise copies the link */
   share(data: { title?: string; text?: string; url?: string }): void;
   refresh(): void;
+  /* cart (ids, one per copy) */
+  cart(): string[];
+  counts(): Record<string, number>;
+  removeOne(id: string): void;
+  removeAll(id: string): void;
+  clear(): void;
+  /* named wishlists: the active one's items, and switching between them */
+  wish(): string[];
+  wishName(): string;
+  wishlists(): { id: string; name: string; count: number }[];
+  activeWishlistId(): string;
+  setActiveWishlist(id: string): void;
 }
 
 /* Web Speech API (Chrome / Safari only), for voice search */
