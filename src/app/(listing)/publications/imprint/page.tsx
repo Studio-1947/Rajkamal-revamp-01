@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShareButton } from "@/components/author/ShareButton";
+import { ShareButton } from "@/components/site/ShareButton";
 import { BookCardActions } from "@/components/books/BookCardActions";
 import { ImprintProfile } from "@/components/imprint/ImprintProfile";
 import { PageStyles } from "@/components/site/SiteDocument";

@@ -158,7 +158,7 @@ export function AccountView({ books }: { books: AccountBooks }) {
     toast("₹100 voucher unlocked — apply it at checkout");
     redraw();
   }
-  /* wishlist actions go through window.RKStore (public/kt/mobile-nav.js), which owns the cart and the wishlists */
+  /* wishlist actions go through the site store (src/lib/store.ts), which owns the cart and the wishlists */
   const wishAct = (fn: (S: NonNullable<ReturnType<typeof rkStore>>) => void, msg?: string) => {
     const S = rkStore();
     if (!S) return;

@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { eventHref, type EventDetail, type EventForm, type EventStatus } from "@/components/events/logic";
-import { downloadIcs } from "./ics";
+import { downloadIcs } from "@/components/events/ics";
+import { emailOk, nameOk, phoneOk } from "@/components/site/forms/rules";
 import { useStatuses } from "./useStatuses";
 
 /* Event registration (was public/events/register/register.js): fields and bilingual labels as on
@@ -31,16 +32,6 @@ function readAll(): Record<string, Registration> {
   }
 }
 
-/* the site's shared checks (window.RKForms in public/kt/forms.js) */
-const nameOk = (v: string) => {
-  v = String(v || "").trim();
-  return v.length >= 2 && !/\d/.test(v) && /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(v);
-};
-const phoneOk = (v: string) => {
-  v = String(v || "").replace(/[\s()-]/g, "");
-  return /^[6-9]\d{9}$/.test(v) || /^\+\d{8,15}$/.test(v);
-};
-const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(v || "").trim());
 
 const MSG = {
   name: "Name can only contain letters — no numbers or symbols.",

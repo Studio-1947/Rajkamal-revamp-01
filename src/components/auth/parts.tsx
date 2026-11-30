@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { strength, type AuthViewName } from "@/lib/auth";
+import { toast } from "@/lib/store";
 import { I } from "./icons";
 
 /* Building blocks shared by the sign-in screens (as auth.js wrote them): brand panel, tabs, fields, the OTP step and
@@ -260,7 +261,7 @@ export function OtpStep({ dest, via, onBack, onDone }: { dest: string; via: "Wha
         <Primary label="Verify & continue" />
         <p className="auth-resend">
           <span data-left="">{left ? `Resend code in 0:${left < 10 ? "0" : ""}${left}` : "Didn't get it? "}</span>
-          <button type="button" className="auth-link" data-resend="" hidden={left > 0} onClick={() => { setLeft(30); setRound(round + 1); window.RKStore?.toast("A new code is on its way"); }}>Resend code</button>
+          <button type="button" className="auth-link" data-resend="" hidden={left > 0} onClick={() => { setLeft(30); setRound(round + 1); toast("A new code is on its way"); }}>Resend code</button>
         </p>
       </form>
       <Demo />

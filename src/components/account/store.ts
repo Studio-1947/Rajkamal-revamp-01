@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import type { AccountBooks } from "@/lib/account";
+import * as RK from "@/lib/store";
 import type { Order } from "@/lib/order-status";
 
 /* My Account's data, all in this browser's localStorage (design preview), under the keys public/account/account.js
@@ -10,7 +11,7 @@ import type { Order } from "@/lib/order-status";
      rk-orders      [Order] (checkout adds { local: true } ones), rk-orders-seed: version of the demo orders added
      rk-giftcards   [{ id, number, balance, initial, expires, added }]
      rk-points      { points, lifetime, redeemed, history: [{ t, pts, d }] }
-   Cart and wishlists (rk-cart, rk-wishlists, rk-wish-active) are window.RKStore's, from public/kt/mobile-nav.js. */
+   Cart and wishlists (rk-cart, rk-wishlists, rk-wish-active) belong to the site store, src/lib/store.ts. */
 
 export const PKEY = "rk-profile",
   AKEY = "rk-addresses",
@@ -59,15 +60,9 @@ export interface Rewards {
   history: { t: string; pts: number; d: string }[];
 }
 
-/** the parts of window.RKStore this page uses beyond the shared typing */
-export type AccountStore = NonNullable<Window["RKStore"]> & {
-  wish(): string[];
-  wishName(): string;
-  wishlists(): { id: string; name: string; count: number }[];
-  activeWishlistId(): string;
-  setActiveWishlist(id: string): void;
-};
-export const rkStore = () => window.RKStore as AccountStore | undefined;
+/** the site's cart / wishlist store */
+export type AccountStore = typeof RK;
+export const rkStore = (): AccountStore => RK;
 
 export function read<T>(k: string, d: T): T {
   try {
@@ -163,7 +158,7 @@ function seedOrders(all: AccountBooks) {
   } catch {}
 }
 
-/** Everything the page shows, read from localStorage (and window.RKStore) at one moment. */
+/** Everything the page shows, read from localStorage (and the store) at one moment. */
 export interface Snapshot {
   signedIn: boolean;
   profile: Profile;
@@ -174,7 +169,7 @@ export interface Snapshot {
   orders: Order[];
   giftcards: GiftCard[];
   rewards: Rewards;
-  /** the active wishlist's ids, the wishlists and the active one (null without window.RKStore) */
+  /** the active wishlist's ids, the wishlists and the active one (null before the page starts) */
   wish: null | { ids: string[]; lists: { id: string; name: string; count: number }[]; activeId: string; name: string };
 }
 
@@ -192,8 +187,8 @@ function compute(): Snapshot {
   };
 }
 
-/* A small external store over localStorage: re-read after this page writes, after window.RKStore changes the cart /
-   wishlists ("rk-store", also fired once when mobile-nav.js sets it up) and after another tab writes ("storage"). */
+/* A small external store over localStorage: re-read after this page writes, after the store changes the cart /
+   wishlists ("rk-store") and after another tab writes ("storage"). */
 let seeded = false;
 let snap: Snapshot | null = null;
 const listeners = new Set<() => void>();
@@ -205,25 +200,23 @@ function subscribe(l: () => void) {
   listeners.add(l);
   if (listeners.size === 1) {
     window.addEventListener("storage", emit);
-    window.addEventListener("load", emit);
     document.addEventListener("rk-store", emit);
   }
   return () => {
     listeners.delete(l);
     if (!listeners.size) {
       window.removeEventListener("storage", emit);
-      window.removeEventListener("load", emit);
       document.removeEventListener("rk-store", emit);
     }
   };
 }
-/** null until the demo data is seeded and window.RKStore (loaded after hydration) is there (or the page has loaded) */
+/** null until the demo data is seeded */
 function getSnapshot(): Snapshot | null {
-  if (!seeded || (!window.RKStore && document.readyState !== "complete")) return null;
+  if (!seeded) return null;
   return (snap ??= compute());
 }
 
-/** The account data; null on the server, during hydration and until the store is ready. */
+/** The account data; null on the server, during hydration and until the page has started. */
 export function useAccount(): Snapshot | null {
   return useSyncExternalStore(subscribe, getSnapshot, () => null);
 }

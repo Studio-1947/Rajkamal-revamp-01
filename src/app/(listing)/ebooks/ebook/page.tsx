@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { EbookCover, MoreEbookCard } from "@/components/ebook/EbookCovers";
-import { ShareButton } from "@/components/ebook/ShareButton";
+import { ShareButton } from "@/components/site/ShareButton";
 import { PageStyles } from "@/components/site/SiteDocument";
 import { getEbookPage } from "@/lib/ebooks";
 

@@ -8,12 +8,8 @@ export const DEFAULT_AMT = 500;
 export const inr = (n: number) => "₹" + Number(n).toLocaleString("en-IN");
 export const inRange = (n: number) => n >= MIN && n <= MAX;
 
-/* the site's shared checks (window.RKForms in public/kt/forms.js) */
-export const nameOk = (v: string) => {
-  v = String(v || "").trim();
-  return v.length >= 2 && !/\d/.test(v) && /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(v);
-};
-export const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+/* the site's shared checks */
+export { emailOk, nameOk } from "@/components/site/forms/rules";
 
 /** A gift card as the account page keeps it (localStorage "rk-giftcards", newest first). */
 export interface GiftCard {

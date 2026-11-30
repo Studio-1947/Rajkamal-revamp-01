@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Backdrop } from "@/components/offers/Backdrop";
-import { OfferDocument } from "@/components/offers/OfferDocument";
+import { SiteDocument } from "@/components/site/SiteDocument";
 
 /* Root layout for the Offers page (Kitab Teras): a plain <body> (no page class), dark theme by default, the video /
    confetti backdrop, and only kt/styles.css + the offers stylesheets (not hp.css / books.css). */
@@ -19,8 +19,8 @@ export const viewport: Viewport = {
 
 export default function OffersLayout({ children }: { children: React.ReactNode }) {
   return (
-    <OfferDocument theme="dark" styles={["/kt/styles.css?v=b68", "/offers/set2.css?v=4", "/offers/set3.css?v=108"]} before={<Backdrop />}>
+    <SiteDocument theme="dark" fonts="light" base={["/kt/styles.css?v=b68"]} styles={["/offers/set2.css?v=4", "/offers/set3.css?v=108"]} before={<Backdrop />}>
       {children}
-    </OfferDocument>
+    </SiteDocument>
   );
 }

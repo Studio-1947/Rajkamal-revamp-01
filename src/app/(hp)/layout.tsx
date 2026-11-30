@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { OfferDocument } from "@/components/offers/OfferDocument";
+import { SiteDocument } from "@/components/site/SiteDocument";
 
 /* Root layout for Hindi Pakhwada (body.hp): only kt/styles.css + hp/hp.css, as the static page had, not the shared
    shell's (<SiteDocument />) books.css, so the page looks exactly as before. */
@@ -18,8 +18,8 @@ export const viewport: Viewport = {
 
 export default function HpLayout({ children }: { children: React.ReactNode }) {
   return (
-    <OfferDocument theme="light" bodyClass="hp" styles={["/kt/styles.css?v=b68", "/hp/hp.css?v=b3"]}>
+    <SiteDocument bodyClass="hp" fonts="light" base={["/kt/styles.css?v=b68"]} styles={["/hp/hp.css?v=b3"]}>
       {children}
-    </OfferDocument>
+    </SiteDocument>
   );
 }

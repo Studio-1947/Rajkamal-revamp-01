@@ -1,6 +1,7 @@
 /* Globals React code and the remaining static-site scripts share.
    window.RKStore, RKCart and RKWishlist are set by src/lib/store.ts and src/components/site/nav/ (they were
-   public/kt/mobile-nav.js, books/cart.js and books/wishlist.js); RKAllBooks by public/kt/all-books.js. */
+   public/kt/mobile-nav.js, books/cart.js and books/wishlist.js); RKAllBooks, RK_GENRES and RK_GENRE_THEMES by
+   src/components/site/allbooks/ (they were public/kt/all-books.js). */
 
 interface RKStoreApi {
   /* cart (ids, one per copy) */
@@ -66,8 +67,12 @@ interface Window {
   RKCart?: RKPanelApi;
   /** the wishlist drawer */
   RKWishlist?: RKPanelApi;
-  /** public/kt/all-books.js: the phone A–Z genre sheet */
+  /** the phone A–Z genre sheet; href(slug) is the full URL of that genre's All Books page */
   RKAllBooks?: { open(): void; close(): void; href(genre: string): string };
+  /** every genre of the All Books menu, sorted A–Z (src/lib/genres.ts) */
+  RK_GENRES?: readonly { name: string; slug: string; key: string }[];
+  /** the All Books menu's themes, their genres in menu order (src/lib/genres.ts) */
+  RK_GENRE_THEMES?: readonly { name: string; items: { name: string; slug: string; key: string }[] }[];
   /** public/books/books-data.js, loaded on demand by the drawers and the phone search: id rows by collection */
   RK_COLLECTIONS?: Record<string, { name: string; books: [title: string, author: string, price: number, off: number, id: string][] }>;
   SpeechRecognition?: new () => SpeechRecognitionLike;

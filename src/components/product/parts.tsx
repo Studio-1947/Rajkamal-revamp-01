@@ -97,11 +97,3 @@ export function DetailRows({ rows }: { rows: DetailRow[] }) {
 }
 
 /** The share button's markup (the click is wired up by the page when the book exists) */
-export function ShareButton({ onClick }: { onClick?: () => void }) {
-  return (
-    <button type="button" className="pd-share" id="pdShare" aria-label="Share this book" onClick={onClick}>
-      {ICONS.share}
-      <span>Share</span>
-    </button>
-  );
-}

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { eventHref, registerHref, type EventDetail, type EventStatus } from "@/components/events/logic";
-import { downloadIcs } from "./ics";
+import { downloadIcs } from "@/components/events/ics";
 import { useStatuses } from "./useStatuses";
 
 /* Event page body (was public/events/event/event.js): cover, description, gallery with a photo viewer, the details card

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { downloadIcs } from "./ics";
 import { eventHref, registerHref, statusAt, type EventItem, type EventStatus } from "./logic";
 
 /* Events list (was public/events/events.js): upcoming events featured first (register + add to calendar), then past
@@ -32,7 +33,7 @@ function Feature({ e, s }: { e: EventItem; s: EventStatus }) {
         <div className="ev-actions">
           {e.register && <a className="ev-btn" href={registerHref(e.id)}>Register now</a>}
           <a className="ev-btn ev-btn--ghost" href={href}>Event details</a>
-          <button type="button" className="ev-btn ev-btn--plain" data-ics={e.id} onClick={() => downloadIcs(e)}>{CAL}Add to calendar</button>
+          <button type="button" className="ev-btn ev-btn--plain" data-ics={e.id} onClick={() => downloadIcs(e, new URL(eventHref(e.id), location.href).href)}>{CAL}Add to calendar</button>
         </div>
       </div>
     </article>
@@ -50,27 +51,6 @@ function Card({ e }: { e: EventItem }) {
       </span>
     </a>
   );
-}
-
-/** "Add to calendar": an .ics file for the event (times floating, as written) */
-function downloadIcs(e: EventItem) {
-  const z = (s: string) => s.replace(/[-:]/g, "") + "00";
-  const fold = (s: string) => String(s).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n");
-  const url = new URL("event/?id=" + e.id, location.href).href;
-  const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Rajkamal Prakashan//Events//HI", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
-    "UID:" + e.id + "@rajkamalprakashan.com", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z",
-    "DTSTART:" + z(e.start), "DTEND:" + z(e.end), "SUMMARY:" + fold(e.title), "LOCATION:" + fold(e.venue || ""),
-    "DESCRIPTION:" + fold((e.sub ? e.sub + "\n" : "") + url), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar;charset=utf-8" }));
-  a.download = e.id + ".ics";
-  document.body.appendChild(a);
-  a.click();
-  setTimeout(() => {
-    URL.revokeObjectURL(a.href);
-    a.remove();
-  }, 500);
-  (window as unknown as { RKStore?: { toast(m: string): void } }).RKStore?.toast("Calendar file downloaded");
 }
 
 const byStart = (a: EventItem, b: EventItem) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0);

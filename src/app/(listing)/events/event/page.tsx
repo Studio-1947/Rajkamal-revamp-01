@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ShareButton } from "@/components/ebook/ShareButton";
+import { ShareButton } from "@/components/site/ShareButton";
 import { EventView } from "@/components/event/EventView";
 import { PageStyles } from "@/components/site/SiteDocument";
 import { getEventDetail, getNearbyEvents, idFrom, statusesNow } from "@/lib/events";

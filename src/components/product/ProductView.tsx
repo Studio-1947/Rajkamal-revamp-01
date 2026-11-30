@@ -1,30 +1,18 @@
 "use client";
 
-import { Fragment, useEffect, useState, useSyncExternalStore } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { formatPrice as fmt } from "@/lib/format";
 import type { FormatView, PersonView, ProductData } from "@/lib/product";
 import { Gallery } from "./Gallery";
-import { DetailRows, ICONS, NameLinks, ShareButton, extAttrs } from "./parts";
+import { ShareButton } from "@/components/site/ShareButton";
+import * as store from "@/lib/store";
+import { DetailRows, ICONS, NameLinks, extAttrs } from "./parts";
 import { PersonPhoto } from "./PersonPhoto";
 
 /* The book itself (top bar + <article class="pd">), same markup as public/books/product/product.js. Picking a format
-   is React state; cart / wishlist / share go through window.RKStore (public/kt/mobile-nav.js). */
+   is React state; cart / wishlist / share go through the store (src/lib/store.ts). */
 
-type Store = NonNullable<Window["RKStore"]> & {
-  share?(data: { title: string; text: string; url: string }): void;
-};
-const store = () => window.RKStore as Store | undefined;
 const phone = () => window.matchMedia("(max-width: 720px)").matches;
-
-/* the wishlist heart follows the store ("rk-store" after every change, "storage" from other tabs) */
-function subscribe(onChange: () => void) {
-  document.addEventListener("rk-store", onChange);
-  window.addEventListener("storage", onChange);
-  return () => {
-    document.removeEventListener("rk-store", onChange);
-    window.removeEventListener("storage", onChange);
-  };
-}
 
 const LOREM = [
   "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.",
@@ -72,7 +60,7 @@ export function ProductView({ p }: { p: ProductData }) {
   /* bumped on every format click: the gallery starts over, as the old full re-render did */
   const [renders, setRenders] = useState(0);
   const [fresh, setFresh] = useState(true);
-  const wished = useSyncExternalStore(subscribe, () => store()?.isWished(p.id) ?? false, () => false);
+  const wished = store.useStore().wish.includes(p.id);
   const f: FormatView = p.formats[cur];
 
   useEffect(() => {
@@ -81,26 +69,22 @@ export function ProductView({ p }: { p: ProductData }) {
   }, []);
 
   const act = (what: "cart" | "wish" | "buy") => {
-    const S = store();
-    if (!S) return;
     if (what === "cart") {
-      S.addToCart(p.id);
-      if (phone()) S.toast("Added to cart");
-      else S.openCart(false);
+      store.addToCart(p.id);
+      if (phone()) store.toast("Added to cart");
+      else store.openCart(false);
     } else if (what === "wish") {
-      const on = S.toggleWish(p.id);
-      S.toast(on ? "Saved to wishlist" : "Removed from wishlist");
+      const on = store.toggleWish(p.id);
+      store.toast(on ? "Saved to wishlist" : "Removed from wishlist");
     } else {
-      S.addToCart(p.id);
-      S.openCart(phone());
+      store.addToCart(p.id);
+      store.openCart(phone());
     }
   };
-  const share = () =>
-    store()?.share?.({
-      title: p.title,
-      text: "by " + p.authors.map((a) => a.name).join(", ") + (f.p != null ? " — " + fmt(f.p) : ""),
-      url: location.href,
-    });
+  const shareData = {
+    title: p.title,
+    text: "by " + p.authors.map((a) => a.name).join(", ") + (f.p != null ? " — " + fmt(f.p) : ""),
+  };
 
   const wish = (
     <button
@@ -165,7 +149,7 @@ export function ProductView({ p }: { p: ProductData }) {
           <span>/</span>
           <b>{p.title}</b>
         </nav>
-        <ShareButton onClick={share} />
+        <ShareButton id="pdShare" label="Share this book" share={shareData} />
       </div>
       <article className={"pd" + (fresh ? " is-fresh" : "")} id="pd" aria-live="polite">
         <div className="pd-media">

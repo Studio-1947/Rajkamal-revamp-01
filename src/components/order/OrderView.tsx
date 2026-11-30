@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { parse, useStored } from "@/lib/checkout";
+import { parse } from "@/lib/checkout";
+import { useStored } from "@/lib/hooks/useStored";
+import { addToCart, openCart } from "@/lib/store";
 import { active, date, line, money, norm, PAY, type Order } from "@/lib/order-status";
 import type { CatalogueRow } from "@/lib/types";
 import { OrderTracker, StatusChip } from "./OrderStatus";
@@ -106,12 +108,10 @@ function Details({ o, rows }: { o: Order; rows: Record<string, CatalogueRow> }) 
   const saved = Math.max(0, Math.round(mrp) - o.total);
   const href = (id: string) => "/books/product/?id=" + encodeURIComponent(id);
   const buyAgain = () => {
-    const S = window.RKStore;
-    if (!S) return;
     (o.items || []).forEach((it) => {
-      for (let i = 0; i < (it.qty || 1); i++) S.addToCart(it.id);
+      for (let i = 0; i < (it.qty || 1); i++) addToCart(it.id);
     });
-    S.openCart(window.matchMedia("(max-width: 720px)").matches);
+    openCart(window.matchMedia("(max-width: 720px)").matches);
   };
   return (
     <div className="od">

@@ -1,16 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { AllBooksSheet } from "./allbooks/AllBooksSheet";
+import { navSection } from "./allbooks/state";
 import { NavLayer } from "./nav/NavLayer";
-
-/** the top-nav item each section belongs to */
-const SECTION: Record<string, string> = { books: "All Books", categories: "All Books", collections: "All Books", authors: "Authors", ebooks: "E-Books", publications: "Publications", catalogues: "Catalogue", events: "Events" };
 
 /* Behaviour for the server-rendered header and footer (was the inline <script> blocks of the old index.html and parts
    of public/kt/mobile-nav.js), plus the site-wide React UI after the footer: the phone tab bar and its sheets, the
-   cart / wishlist drawers and the toast (./nav/NavLayer).
-   It toggles classes on the header / footer nodes instead of re-rendering them, because public/kt/all-books.js and
-   letters.js also change that markup after load and a React re-render would undo their changes. */
+   cart / wishlist drawers and the toast (./nav/NavLayer), and the phone A–Z genre sheet (./allbooks).
+   It toggles classes on the server-rendered header / footer nodes, which React never re-renders. */
 export function SiteChrome() {
   useEffect(() => {
     const off: Array<() => void> = [];
@@ -40,13 +38,11 @@ export function SiteChrome() {
       off.push(() => mo.disconnect());
     }
 
-    /* the section you're in: its top-nav item gets .is-current + aria-current (not in the cart flow) */
-    const segs = location.pathname.split("/").filter(Boolean);
-    let label: string | null = null;
-    for (let i = 0; i < segs.length && !label; i++) label = SECTION[segs[i]] || null;
-    if (/\/books\/(checkout|order)\//.test(location.pathname)) label = null;
+    /* the section you're in: its top-nav item gets .is-current + aria-current (not in the cart flow). The All Books
+       and Publications links are React (./allbooks) and mark themselves (useNavCurrent). */
+    const label = navSection(location.pathname);
     if (label)
-      document.querySelectorAll<HTMLAnchorElement>(".header-nav-main ul li > a").forEach((a) => {
+      document.querySelectorAll<HTMLAnchorElement>(".header-nav-main ul li > a:not([aria-haspopup])").forEach((a) => {
         if (a.textContent?.trim() === label) {
           a.classList.add("is-current");
           a.setAttribute("aria-current", "page");
@@ -68,7 +64,7 @@ export function SiteChrome() {
     }
 
     /* main nav: mark the link of the section you're in (aria-current, styled in kt/styles.css) */
-    document.querySelectorAll<HTMLAnchorElement>(".header-nav-main a[href]").forEach((a) => {
+    document.querySelectorAll<HTMLAnchorElement>(".header-nav-main a[href]:not([aria-haspopup])").forEach((a) => {
       if (a.getAttribute("href") !== "#" && a.pathname === location.pathname) a.setAttribute("aria-current", "page");
     });
 
@@ -142,5 +138,10 @@ export function SiteChrome() {
     return () => off.forEach((f) => f());
   }, []);
 
-  return <NavLayer />;
+  return (
+    <>
+      <NavLayer />
+      <AllBooksSheet />
+    </>
+  );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { BookCardActions } from "@/components/books/BookCardActions";
-import { ShareButton } from "@/components/product/parts";
+import { ShareButton } from "@/components/site/ShareButton";
 import { ProductView } from "@/components/product/ProductView";
 import { Related } from "@/components/product/Related";
 import { PageStyles } from "@/components/site/SiteDocument";
@@ -29,7 +29,7 @@ export default async function ProductPage({ searchParams }: Props) {
             <>
               <div className="pd-topbar">
                 <nav className="pd-crumbs" aria-label="Breadcrumb" id="pdCrumbs" />
-                <ShareButton />
+                <ShareButton id="pdShare" label="Share this book" />
               </div>
               <article className="pd" id="pd" aria-live="polite">
                 <div className="pd-missing">

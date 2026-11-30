@@ -1,18 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { cartCounts, PIN_HELP, stateOfPin, summarise, titleCase, unknownRow, useStored } from "@/lib/checkout";
+import { cartCounts, PIN_HELP, stateOfPin, summarise, titleCase, unknownRow } from "@/lib/checkout";
+import { useStored } from "@/lib/hooks/useStored";
 import { formatPrice as fmt } from "@/lib/format";
+import { clear as clearCart } from "@/lib/store";
 import type { CatalogueRow } from "@/lib/types";
 
 /* Checkout (was public/books/checkout/checkout.js): order summary + a delivery / payment form. Design preview: placing
    the order records it in this browser (sessionStorage "rk-last-order" for the confirmation page, localStorage
    "rk-orders" for My Account / tracking), empties the cart and opens /books/order/?id=…
-   The cart is localStorage "rk-cart" (window.RKStore in public/kt/mobile-nav.js), read after hydration. Inputs are
+   The cart is localStorage "rk-cart" (src/lib/store.ts), read after hydration. Inputs are
    uncontrolled, so public/kt/forms.js keeps filtering what can be typed; the PIN lookup fills City / State in place. */
-
-/** the cart API checkout needs (public/kt/mobile-nav.js) */
-type Store = { clear?: () => void };
 
 type Note = { text: string; kind: "" | "busy" | "ok" | "warn" };
 
@@ -78,12 +77,7 @@ export function CheckoutView({ rows, from }: { rows: Record<string, CatalogueRow
       localStorage.setItem("rk-orders", JSON.stringify(past.slice(0, 20)));
     } catch {}
     setFrozen(raw);
-    const store = window.RKStore as (RKStoreApi & Store) | undefined;
-    if (store?.clear) store.clear();
-    else
-      try {
-        localStorage.setItem("rk-cart", "[]");
-      } catch {}
+    clearCart();
     /* a full page load, as before: the order page reads what was just stored */
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     location.href = "/books/order/?id=" + orderId + "&from=" + encodeURIComponent(from);

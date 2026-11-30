@@ -29,17 +29,9 @@ export function withNext(path: string, next: string | null): string {
   return path + (next ? (path.indexOf("?") < 0 ? "?" : "&") + "next=" + encodeURIComponent(next) : "");
 }
 
-/* ---------- checks (phone / email as in auth.js, name as window.RKForms.nameOk in public/kt/forms.js) ---------- */
+/* ---------- checks: the site's shared ones (src/components/site/forms/rules.ts) ---------- */
+export { emailOk, nameOk, phoneOk } from "@/components/site/forms/rules";
 export const cleanPhone = (v: string) => v.replace(/[\s()-]/g, "");
-export const phoneOk = (v: string) => {
-  v = cleanPhone(v);
-  return /^[6-9]\d{9}$/.test(v) || /^\+\d{8,15}$/.test(v);
-};
-export const emailOk = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
-export const nameOk = (v: string) => {
-  v = String(v || "").trim();
-  return v.length >= 2 && !/\d/.test(v) && /^[\p{L}\p{M}][\p{L}\p{M} .'-]*$/u.test(v);
-};
 /** password strength 0–4 (length ≥ 8, mixed case, a digit, a symbol or length ≥ 12) */
 export function strength(v: string): number {
   let s = 0;
