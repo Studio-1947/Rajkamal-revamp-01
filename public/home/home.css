@@ -1,0 +1,838 @@
+/* Home page (content from rajkamalprakashan.com, styled with the site's UI). Navbar and footer come from the shared styles. */
+.hm { background: #fffdfb; color: #591416; }
+html[data-theme="dark"] .hm { background: #1a0d0a; color: #f3e3d3; }
+html[data-theme="dark"] body.hp { background: #1a0d0a; }
+.hm-wrap { max-width: 1280px; margin: 0 auto; padding: 0 28px; }
+
+/* hero shelf (banners are portrait / square, so they scroll like cards) */
+.hm-heroshelf { grid-auto-columns: 340px; }
+.hm-slide { position: relative; scroll-snap-align: start; display: block; border-radius: 18px; overflow: hidden; background: #f3e6d4; aspect-ratio: 4 / 5; box-shadow: 0 10px 22px rgba(122, 58, 29, 0.18); }
+.hm-slide img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+.hm-slide:hover img { transform: scale(1.03); }
+.hm-slide::after { content: ""; position: absolute; inset: 0; background: #6b1b21; opacity: 0; mix-blend-mode: multiply; transition: opacity 0.25s ease; pointer-events: none; }
+.hm-slide:hover::after { opacity: 0.55; }
+.hm-heroSec { padding-top: 30px; }
+
+/* tiles */
+.hm-sec { padding: 44px 0 8px; }
+.hm-sec--alt { background: rgba(160, 54, 31, 0.05); padding-bottom: 30px; margin-top: 26px; }
+html[data-theme="dark"] .hm-sec--alt { background: rgba(255, 255, 255, 0.04); }
+
+/* Bestsellers: a red-tint background sets the section apart */
+#hm-sec-bestsellers { background: rgba(160, 54, 31, 0.09); padding-bottom: 30px; margin-top: 26px; }
+html[data-theme="dark"] #hm-sec-bestsellers { background: rgba(217, 45, 32, 0.1); }
+.hm-tilegrid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
+/* the six collection tiles are defined at the bottom of this file (image top, text bar bottom with arrow, no shadow) */
+
+
+/* shelf headers */
+.hm-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.hm-eyebrow { margin: 0 0 2px; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: #a0361f; font-weight: 500; }
+html[data-theme="dark"] .hm-eyebrow { color: #ffab98; }
+.hm-head h2 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); font-weight: 500; }
+.hm-ctl { display: flex; align-items: center; gap: 8px; }
+.hm-all { font-size: 0.88rem; font-weight: 500; color: #a0361f; margin-right: 6px; white-space: nowrap; }
+html[data-theme="dark"] .hm-all { color: #ffab98; }
+.hm-nav { width: 36px; height: 36px; border-radius: 50%; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; font: 500 1rem 'Google Sans Flex', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif; opacity: 0.7; }
+.hm-nav:hover { opacity: 1; }
+
+/* product shelves */
+.hm-shelf { display: grid; grid-auto-flow: column; grid-auto-columns: 230px; gap: 16px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 18px; scrollbar-width: none; outline: none; overscroll-behavior-x: contain; }
+.hm-shelf::-webkit-scrollbar { display: none; } /* no visible slider: arrows (large screens) or a finger swipe (phones) move the shelf */
+/* book cards: shared — see kt/book-card.css (home only keeps the shelf-specific bits below) */
+.hm-shelf .hm-card { scroll-snap-align: start; }
+.hm > .hm-sec:last-child { padding-bottom: 56px; }
+
+/* Hindi Divas: a fixed grid (5 x 2 = 10 on desktop, no swipe); on phones it uses a 3x3 grid */
+@media (min-width: 721px) {
+  #hm-sec-hindi-divas .hm-nav, #hm-sec- .hm-nav { display: none; }
+  #hm-sec-hindi-divas .hm-shelf, #hm-sec- .hm-shelf {
+    display: grid; grid-auto-flow: row; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 16px; overflow: visible; scroll-snap-type: none; padding: 4px 2px 18px;
+  }
+}
+
+@media (max-width: 900px) { .hm-tilegrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 720px) {
+  .hm-wrap { padding: 0 16px; }
+  .hm-heroshelf { grid-auto-columns: 78%; }
+  .hm-slide { border-radius: 16px; }
+  .hm-sec { padding-top: 34px; }
+  .hm-tilegrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .hm-tile { font-size: 0.8rem; }
+  .hm-tile__ic { padding: 8px 6px; border-radius: 14px; }
+  .hm-shelf { grid-auto-columns: 168px; gap: 12px; }
+  .hm-nav { display: none; }
+}
+
+/* Hindi Divas & Bestsellers: 3x3 grid on mobile (user request), 1-line title, optimized cards for 3-column density */
+@media (max-width: 720px) {
+  #hm-sec-hindi-divas .hm-rail,
+  #hm-sec- .hm-rail,
+  #hm-sec-bestsellers .hm-rail {
+    padding: 0;
+  }
+  #hm-sec-hindi-divas .hm-nav,
+  #hm-sec- .hm-nav,
+  #hm-sec-hindi-divas .hm-progress,
+  #hm-sec- .hm-progress,
+  #hm-sec-bestsellers .hm-nav,
+  #hm-sec-bestsellers .hm-progress {
+    display: none !important;
+  }
+  #hm-sec-hindi-divas .hm-shelf,
+  #hm-sec- .hm-shelf,
+  #hm-sec-bestsellers .hm-shelf {
+    display: grid;
+    grid-auto-flow: row;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px 6px;
+    margin: 0;
+    padding: 2px 0 14px;
+    overflow: visible;
+    scroll-snap-type: none;
+    -webkit-overflow-scrolling: auto;
+  }
+  /* Exactly 3x3 grid (9 cards) on mobile — hide cards past 9 */
+  #hm-sec-hindi-divas .hm-card:nth-child(n+10),
+  #hm-sec- .hm-card:nth-child(n+10),
+  #hm-sec-bestsellers .hm-card:nth-child(n+10) {
+    display: none !important;
+  }
+  /* Optimized card styling for 3-column mobile density */
+  #hm-sec-hindi-divas .hm-card,
+  #hm-sec- .hm-card,
+  #hm-sec-bestsellers .hm-card {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(122, 58, 29, 0.08);
+  }
+  #hm-sec-hindi-divas .hm-info,
+  #hm-sec- .hm-info,
+  #hm-sec-bestsellers .hm-info {
+    padding: 6px 6px 8px;
+    gap: 2px;
+  }
+  /* Book title in one line (user request) */
+  #hm-sec-hindi-divas .hm-name,
+  #hm-sec- .hm-name,
+  #hm-sec-bestsellers .hm-name {
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.25;
+    height: 1.25em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+    -webkit-line-clamp: unset;
+  }
+  #hm-sec-hindi-divas .hm-name a,
+  #hm-sec- .hm-name a,
+  #hm-sec-bestsellers .hm-name a {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #hm-sec-hindi-divas .hm-author,
+  #hm-sec- .hm-author,
+  #hm-sec-bestsellers .hm-author {
+    font-size: 0.62rem;
+    height: 1.25em;
+    line-height: 1.25;
+  }
+  #hm-sec-hindi-divas .hm-cat,
+  #hm-sec- .hm-cat,
+  #hm-sec-bestsellers .hm-cat {
+    font-size: 0.55rem;
+    height: 1.15em;
+    line-height: 1.15;
+    letter-spacing: 0.02em;
+  }
+  #hm-sec-hindi-divas .hm-price,
+  #hm-sec- .hm-price,
+  #hm-sec-bestsellers .hm-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 1px 4px;
+    margin: 2px 0 4px;
+    min-height: auto;
+  }
+  #hm-sec-hindi-divas .hm-price strong,
+  #hm-sec- .hm-price strong,
+  #hm-sec-bestsellers .hm-price strong {
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+  #hm-sec-hindi-divas .hm-price s,
+  #hm-sec- .hm-price s,
+  #hm-sec-bestsellers .hm-price s {
+    font-size: 0.62rem;
+  }
+  #hm-sec-hindi-divas .hm-off,
+  #hm-sec- .hm-off,
+  #hm-sec-bestsellers .hm-off {
+    font-size: 0.55rem;
+    padding: 1px 4px;
+    border-radius: 4px;
+    line-height: 1.2;
+  }
+  #hm-sec-hindi-divas .hm-actions,
+  #hm-sec- .hm-actions,
+  #hm-sec-bestsellers .hm-actions {
+    margin-top: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-top: 0;
+  }
+  #hm-sec-hindi-divas .bk-btn--wish,
+  #hm-sec- .bk-btn--wish,
+  #hm-sec-bestsellers .bk-btn--wish {
+    flex: none;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  #hm-sec-hindi-divas .bk-btn--wish svg,
+  #hm-sec- .bk-btn--wish svg,
+  #hm-sec-bestsellers .bk-btn--wish svg {
+    width: 13px;
+    height: 13px;
+  }
+  #hm-sec-hindi-divas .bk-btn--cart,
+  #hm-sec- .bk-btn--cart,
+  #hm-sec-bestsellers .bk-btn--cart {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 3px;
+    font-size: 0.62rem;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+  }
+  #hm-sec-hindi-divas .bk-btn--cart span,
+  #hm-sec- .bk-btn--cart span,
+  #hm-sec-bestsellers .bk-btn--cart span {
+    font-size: 0.62rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #hm-sec-hindi-divas .bk-btn--cart.is-added .bk-btn__cartic,
+  #hm-sec- .bk-btn--cart.is-added .bk-btn__cartic,
+  #hm-sec-bestsellers .bk-btn--cart.is-added .bk-btn__cartic {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  #hm-sec-hindi-divas .bk-btn--cart span,
+  #hm-sec- .bk-btn--cart span,
+  #hm-sec-bestsellers .bk-btn--cart span {
+    font-size: 0;
+  }
+  #hm-sec-hindi-divas .bk-btn--cart span::before,
+  #hm-sec- .bk-btn--cart span::before,
+  #hm-sec-bestsellers .bk-btn--cart span::before {
+    content: "+ Cart";
+    font-size: 0.6rem;
+  }
+  #hm-sec-hindi-divas .bk-btn--cart.is-added span::before,
+  #hm-sec- .bk-btn--cart.is-added span::before,
+  #hm-sec-bestsellers .bk-btn--cart.is-added span::before {
+    content: "Added";
+    font-size: 0.6rem;
+  }
+}
+
+.hm-heroSec .hm-nav { display: inline-block; }
+@media (max-width: 720px) { .hm-heroSec .hm-nav { display: none; } }
+
+/* top: search with roaming Hindi letters behind it, then one big + two small thumbnails */
+.hm-top { position: relative; overflow: hidden; padding: 76px 0 56px; background: radial-gradient(ellipse at 50% 0%, rgba(160, 54, 31, 0.12), transparent 65%); }
+.hm-top__grid { display: grid; grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.35fr); gap: 48px; align-items: center; }
+.hm-intro { display: flex; flex-direction: column; gap: 20px; }
+.hm-intro__title {
+  margin: 0; font-family: 'Yatra One', 'Noto Sans Devanagari', sans-serif; font-weight: 400; font-size: clamp(2.4rem, 4.6vw, 4rem); line-height: 1.28; padding: 0.1em 0;
+  background: linear-gradient(100deg, #a0361f 0%, #E5484D 25%, #ffcdb8 50%, #E5484D 75%, #a0361f 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: hmTitleGradient 6s ease-in-out infinite;
+}
+@keyframes hmTitleGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+html[data-theme="dark"] .hm-intro__title { background: linear-gradient(100deg, #ff9a80 0%, #ffcdb8 25%, #fff3e8 50%, #ffcdb8 75%, #ff9a80 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+@media (prefers-reduced-motion: reduce) { .hm-intro__title { animation: none; } }
+
+/* headline word-cycle: "साथ" stays put, one JS-swapped word blinks between जुड़ें / पढ़ें.
+   Just a single element whose text content home.js swaps — using the same line-height as
+   "साथ" itself so the baseline lines up automatically, and never two overlapping elements
+   (that combination — two co-located, independently gradient-animated spans — produced a
+   ghosting/double-stroke rendering glitch during the crossfade). */
+.hm-cycle {
+  position: relative; display: inline-block; width: 2.05em; margin-left: 0.08em;
+  line-height: 1.28; text-align: left;
+}
+.hm-cycle__word {
+  display: inline-block; opacity: 1; transition: opacity 0.26s ease;
+  background: linear-gradient(100deg, #a0361f 0%, #E5484D 25%, #ffcdb8 50%, #E5484D 75%, #a0361f 100%);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  animation: hmTitleGradient 6s ease-in-out infinite;
+}
+.hm-cycle__word.is-out { opacity: 0; }
+html[data-theme="dark"] .hm-cycle__word { background: linear-gradient(100deg, #ff9a80 0%, #ffcdb8 25%, #fff3e8 50%, #ffcdb8 75%, #ff9a80 100%); background-size: 300% 100%; -webkit-background-clip: text; background-clip: text; }
+@media (prefers-reduced-motion: reduce) { .hm-cycle__word { transition: none; } }
+.hm-intro__sub { margin: 0; font-size: clamp(1rem, 1.6vw, 1.3rem); opacity: 0.75; max-width: 32ch; }
+html[data-theme="dark"] .hm-top { background: radial-gradient(ellipse at 50% 0%, rgba(158, 193, 255, 0.12), transparent 65%); }
+.hm-top .hm-wrap { position: relative; z-index: 1; }
+.hm-search { position: relative; z-index: 0; display: flex; align-items: center; gap: 10px; max-width: 420px; margin: 0; padding: 6px 6px 6px 18px; border-radius: 999px; background: #fff; border: 1px solid #e6cdae; box-shadow: 0 10px 26px rgba(122, 58, 29, 0.14); }
+html[data-theme="dark"] .hm-search { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.25); box-shadow: 0 14px 34px rgba(0, 0, 0, 0.35); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+
+.hm-search svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0.6; }
+.hm-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: inherit; font: 500 1rem 'Google Sans Flex', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif; padding: 12px 0; }
+.hm-search input::placeholder { color: inherit; opacity: 0.5; }
+/* rolling placeholder: "Search by" + Title / Author / Publisher / Category flipping upwards; hidden while typing or focused */
+.hm-field { position: relative; flex: 1; min-width: 0; display: flex; }
+.hm-field input { width: 100%; }
+.hm-ph { position: absolute; left: 0; top: 50%; transform: translateY(-50%); display: flex; align-items: center; gap: 0.3em; max-width: 100%; overflow: hidden; font: 500 1rem 'Google Sans Flex', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif; line-height: 1.5em; white-space: nowrap; opacity: 0.5; pointer-events: none; transition: opacity 0.15s ease; }
+.hm-ph__win { display: block; height: 1.5em; overflow: hidden; }
+.hm-ph__track { display: flex; flex-direction: column; animation: hmPhFlip 10s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.hm-ph__track span { display: block; height: 1.5em; }
+.hm-field input:focus + .hm-ph, .hm-field input:not(:placeholder-shown) + .hm-ph { opacity: 0; }
+@keyframes hmPhFlip {
+  0%, 20% { transform: translateY(0); }
+  25%, 45% { transform: translateY(-1.5em); }
+  50%, 70% { transform: translateY(-3em); }
+  75%, 95% { transform: translateY(-4.5em); }
+  100% { transform: translateY(-6em); }
+}
+@media (prefers-reduced-motion: reduce) { .hm-ph__track { animation: none; } }
+.hm-search button[type="submit"] { flex: none; width: 46px; height: 46px; border: 0; border-radius: 50%; background: #bc0005; color: #fff; font: 500 1.2rem 'Google Sans Flex', 'Noto Sans Devanagari', system-ui, -apple-system, 'Segoe UI', sans-serif; cursor: pointer; }
+html[data-theme="dark"] .hm-search button[type="submit"] { background: #f28b7d; color: #3a0d08; }
+.hm-results { position: absolute; left: 8px; right: 8px; top: calc(100% + 8px); z-index: 20; max-height: 360px; overflow-y: auto; border-radius: 18px; background: #fff; color: #4a1a0a; border: 1px solid #e6cdae; box-shadow: 0 18px 40px rgba(60, 25, 5, 0.25); padding: 6px; }
+html[data-theme="dark"] .hm-results { background: #2a1811; color: #f6e7d6; border-color: rgba(255, 255, 255, 0.18); }
+.hm-results[hidden] { display: none; }
+.hm-results a { display: flex; align-items: center; gap: 12px; padding: 8px; border-radius: 12px; color: inherit; }
+.hm-results a:hover { background: rgba(160, 54, 31, 0.08); }
+html[data-theme="dark"] .hm-results a:hover { background: rgba(255, 255, 255, 0.08); }
+.hm-results img { width: 34px; height: 50px; object-fit: contain; border-radius: 3px; flex: none; }
+.hm-results span { display: flex; flex-direction: column; min-width: 0; }
+.hm-results b { font-size: 0.92rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hm-results i { font-style: normal; font-size: 0.78rem; opacity: 0.7; }
+.hm-results p { margin: 0; padding: 12px; font-size: 0.88rem; opacity: 0.7; }
+
+.hm-feat { display: grid; grid-template-columns: 1.15fr 0.85fr; grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 18px; height: 100%; }
+.hm-feat > *:nth-child(1) { grid-area: 1 / 1 / 3 / 2; }
+.hm-feat > *:nth-child(2) { grid-area: 2 / 2 / 3 / 3; }
+.hm-feat > *:nth-child(3) { grid-area: 1 / 2 / 2 / 3; }
+.hm-feat__card { position: relative; display: block; border-radius: 22px; overflow: hidden; background: #f3e6d4; box-shadow: 0 16px 34px rgba(122, 58, 29, 0.22); aspect-ratio: 16 / 7.8; color: #fff; }
+.hm-feat__card.is-big { grid-column: 1 / -1; aspect-ratio: 16 / 6.2; }
+.hm-feat__card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.5s ease; }
+.hm-feat__card:hover img { transform: scale(1.03); }
+.hm-feat__cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 22px 18px; display: flex; flex-direction: column; gap: 2px; background: linear-gradient(to top, rgba(20, 8, 4, 0.72), transparent); }
+.hm-feat__cap b { font-size: clamp(1.05rem, 2vw, 1.5rem); font-weight: 500; }
+.hm-feat__cap i { font-style: normal; font-size: 0.86rem; opacity: 0.9; }
+@media (max-width: 720px) {
+  .hm-top { padding: 30px 0 22px; }
+  .hm-search { margin-bottom: 18px; padding-left: 16px; }
+  .hm-feat { gap: 10px; }
+  .hm-feat__card { border-radius: 16px; aspect-ratio: 4 / 3.4; }
+  .hm-feat__card.is-big { aspect-ratio: 16 / 9; }
+  .hm-feat__cap { padding: 26px 12px 10px; }
+  .hm-feat__cap i { display: none; }
+  .hm-feat__card.is-big .hm-feat__cap i { display: block; }
+}
+
+/* carousel inside the big box */
+.hm-carousel { cursor: pointer; }
+.hm-carousel__track { position: relative; display: block; height: 100%; }
+.hm-carousel__slide { position: absolute; inset: 0; display: block; height: 100%; opacity: 0; transition: opacity 0.7s ease; pointer-events: none; }
+.hm-carousel__slide.on { opacity: 1; pointer-events: auto; position: static; }
+@media (prefers-reduced-motion: reduce) { .hm-carousel__slide { transition: none; } }
+.hm-carousel__slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hm-carousel__dots { position: absolute; right: 18px; bottom: 16px; display: flex; gap: 7px; z-index: 2; }
+.hm-carousel__dots button { width: 9px; height: 9px; padding: 0; border: 0; border-radius: 6px; background: rgba(255, 255, 255, 0.55); cursor: pointer; transition: width 0.25s, background 0.25s; }
+.hm-carousel__dots button.on { width: 26px; background: #fff; }
+
+/* text sits under each box's image (not on top of it) */
+.hm-feat__card { aspect-ratio: auto; display: flex; flex-direction: column; background: #fff7ec; border: 1px solid #e6cdae; color: inherit; }
+html[data-theme="dark"] .hm-feat__card { background: rgba(255, 255, 255, 0.06); border-color: rgba(255, 255, 255, 0.14); }
+.hm-feat__card.is-big { aspect-ratio: auto; }
+.hm-feat__card > img { aspect-ratio: 16 / 7.8; height: auto; flex: none; }
+.hm-feat__card.is-big.hm-carousel > .hm-carousel__track { height: auto; }
+.hm-carousel__slide { display: flex; flex-direction: column; height: auto; }
+.hm-carousel__slide img { aspect-ratio: 1 / 1; height: auto; flex: none; object-position: center 20%; }
+.hm-feat__cap { position: static; padding: 14px 18px 16px; background: none; color: inherit; gap: 3px; }
+.hm-carousel__slide .hm-feat__cap { animation: hmCapBlink 0.7s ease; }
+@keyframes hmCapBlink { 0% { opacity: 0; } 100% { opacity: 1; } }
+.hm-feat__cap b { color: #591416; }
+html[data-theme="dark"] .hm-feat__cap b { color: #f6e7d6; }
+.hm-feat__cap i { opacity: 0.75; }
+.hm-carousel__dots { bottom: auto; top: 0; }
+.hm-carousel__dots { transform: translateY(calc(var(--imgh, 0px) - 30px)); }
+@media (max-width: 720px) {
+  .hm-feat__card > img { aspect-ratio: 4 / 3; }
+  .hm-carousel__slide img { aspect-ratio: 1 / 1; }
+  .hm-feat__cap { padding: 10px 12px 12px; }
+  .hm-feat__cap i { display: block; font-size: 0.74rem; }
+}
+
+/* event box: details only, no image */
+.hm-event { background: #fff7ec; color: #2a1b12; border-color: #e6cdae; }
+html[data-theme="dark"] .hm-event { background: rgba(255, 255, 255, 0.06); color: #f6e7d6; border-color: rgba(255, 255, 255, 0.14); }
+.hm-event__body { padding: 20px 22px 18px; display: flex; flex-direction: column; gap: 12px; height: 100%; }
+.hm-event__tag { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 500; opacity: 0.75; }
+.hm-event__tag span { width: 9px; height: 9px; border-radius: 50%; background: #a0361f; }
+html[data-theme="dark"] .hm-event__tag span { background: #ffab98; }
+.hm-event__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex: 1; }
+.hm-event__list li + li { border-top: 1px dotted rgba(160, 54, 31, 0.25); }
+html[data-theme="dark"] .hm-event__list li + li { border-top-color: rgba(255, 255, 255, 0.2); }
+.hm-event__list a { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; color: inherit; }
+.hm-event__list li:first-child a { padding-top: 0; }
+.hm-event__list time { font-size: 0.78rem; letter-spacing: 0.06em; font-weight: 500; color: #a0361f; }
+html[data-theme="dark"] .hm-event__list time { color: #ffab98; }
+.hm-event__list b { font-size: 1rem; font-weight: 500; line-height: 1.3; }
+.hm-event__list li.is-first b { font-size: clamp(1.05rem, 2vw, 1.5rem); }
+.hm-event__where, .hm-event__desc { font-size: 0.82rem; opacity: 0.85; line-height: 1.4; }
+.hm-event__list li:not(.is-first) .hm-event__desc { display: none; }
+.hm-event__list a:hover b { text-decoration: underline; }
+.hm-event__all { align-self: flex-start; font-size: 0.85rem; font-weight: 500; padding: 8px 16px; border-radius: 999px; border: 1px solid currentColor; color: inherit; }
+.hm-event__all:hover { background: rgba(255, 255, 255, 0.14); }
+@media (max-width: 720px) {
+  .hm-event { grid-column: 1 / -1; order: 3; }
+  .hm-event__body { padding: 16px 16px 14px; }
+  .hm-event__list li:not(.is-first) { display: none; }
+}
+
+/* home: no navbar search until the page's own search has scrolled away */
+body.home-nosearch .site-header .header-search { display: none !important; }
+body.home-nosearch .site-header .header-nav-main { margin-left: 0; }
+@media (max-width: 720px) { body.home-nosearch .site-header .header-icons { margin-left: auto !important; } }
+/* phones: the event box and the offers box share one row under the carousel */
+@media (max-width: 720px) {
+  .hm-event { grid-column: auto; order: 0; }
+  .hm-event__body { padding: 12px 12px 12px; gap: 8px; }
+  .hm-event__where { font-size: 0.72rem; }
+  .hm-event__desc { display: none !important; }
+  .hm-event__all { padding: 6px 12px; font-size: 0.78rem; }
+  .hm-event__tag { font-size: 0.68rem; }
+  .hm-feat__card:not(.is-big) { min-width: 0; }
+}
+/* phones: no headline/search — the page opens straight on the feature cards:
+   Kitab Teras banner on top, Kitab Utsav (events) bottom-left, New Releases bottom-right */
+@media (max-width: 720px) {
+  .hm-intro { display: none; }
+  .hm-top { padding-top: 16px; }
+}
+/* phones: small line-art thumbnail (people meeting over a book) inside the events card */
+.hm-event__art { display: none; }
+@media (max-width: 720px) {
+  .hm-event__art { display: flex; justify-content: center; margin: -2px 0 2px; color: #a0361f; }
+  .hm-event__art svg { width: 128px; height: auto; }
+  html[data-theme="dark"] .hm-event__art { color: #ffab98; }
+}
+
+/* circular arrow button in each of the three cards, text arranged beside it */
+.hm-go { flex: none; width: 38px; height: 38px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: #fff; background: #a0361f; border: 1px solid rgba(255, 255, 255, 0.35); box-shadow: 0 6px 14px rgba(120, 40, 15, 0.3); transition: transform 0.2s ease, background 0.2s ease; }
+.hm-go__ic { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+html[data-theme="dark"] .hm-go { background: #f28b7d; color: #3a0d08; border-color: rgba(255, 255, 255, 0.4); box-shadow: none; }
+a:hover > .hm-go, a:hover .hm-go, .hm-feat__card:hover .hm-go { transform: translate(2px, -2px); }
+.hm-feat__cap { display: flex; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px; }
+.hm-feat__txt { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hm-event__all { display: flex; align-items: center; justify-content: space-between; gap: 12px; align-self: stretch; padding: 0; border: 0; font-size: 0.9rem; font-weight: 500; }
+.hm-event__all:hover { background: none; text-decoration: underline; }
+.hm-event .hm-go, html[data-theme="dark"] .hm-event .hm-go { background: #fff5e6; color: #7a2a1c; border-color: transparent; }
+@media (max-width: 720px) {
+  .hm-go { width: 30px; height: 30px; }
+  .hm-go__ic { width: 14px; height: 14px; }
+  .hm-feat__cap { gap: 8px; }
+  .hm-feat__cap i { display: none; }
+  .hm-feat__card.is-big .hm-feat__cap i { display: block; }
+}
+
+/* voice search button in the home page's big search bar */
+.hm-mic { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid currentColor; background: transparent; color: inherit; opacity: 0.5; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity 0.2s, background 0.2s, color 0.2s, border-color 0.2s; }
+.hm-mic:hover { opacity: 1; background: rgba(160, 54, 31, 0.06); }
+html[data-theme="dark"] .hm-mic:hover { background: rgba(255, 255, 255, 0.1); }
+.hm-mic svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; }
+.hm-mic:disabled { opacity: 0.3; cursor: not-allowed; }
+.hm-mic.is-listening { opacity: 1; color: var(--rk-red); border-color: var(--rk-red); background: transparent; animation: hmMicPulse 1.2s ease-in-out infinite; }
+@keyframes hmMicPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(217, 45, 32, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(217, 45, 32, 0); } }
+
+/* month ruler above a shelf (currently New Releases): a full-width timeline. The handle rides a spring (home.js),
+   ticks swell around it, labels lift as it passes, a bubble above it names the month and the count. */
+.hm-scale {
+  --r: 14px; --line: #ead3bb; --tick: #c9a27f; --acc: #a0361f; --acc2: #d0643a; --p: 0;
+  position: relative; height: 96px; margin: 0 0 18px; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.hm-scale__track, .hm-scale__labels { position: absolute; left: var(--r); right: var(--r); }
+.hm-scale__track { top: 38px; height: 28px; pointer-events: none; }
+.hm-scale__line { position: absolute; left: 0; right: 0; top: 13px; height: 3px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.hm-scale__fill { position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--p)); border-radius: inherit; background: linear-gradient(90deg, color-mix(in srgb, var(--acc2) 55%, transparent), var(--acc)); }
+.hm-scale__tick { --s: 1; position: absolute; bottom: 15px; width: 1px; height: 6px; margin-left: -0.5px; background: var(--tick); opacity: 0.55; transform-origin: bottom; transform: scaleY(var(--s)); border-radius: 1px; }
+.hm-scale__tick.is-mid { height: 9px; opacity: 0.7; }
+.hm-scale__tick.is-major { height: 13px; width: 2px; margin-left: -1px; opacity: 1; background: color-mix(in srgb, var(--acc) 60%, var(--tick)); }
+
+.hm-scale__handle { position: absolute; top: 0; left: calc(var(--r) + var(--p) * (100% - 2 * var(--r))); width: 0; height: 66px; pointer-events: none; z-index: 1; }
+.hm-scale__knob { position: absolute; left: calc(-1 * var(--r)); top: 38px; width: calc(2 * var(--r)); height: calc(2 * var(--r)); border-radius: 50%;
+  background: radial-gradient(circle at 50% 50%, #fff 0 4px, transparent 4.5px), linear-gradient(145deg, var(--acc2), var(--acc));
+  box-shadow: 0 0 0 3px #fff, 0 4px 10px rgba(122, 58, 29, 0.35), 0 10px 22px -6px rgba(122, 58, 29, 0.4); transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease; }
+.hm-scale.is-drag .hm-scale__knob { transform: scale(1.18); box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(122, 58, 29, 0.4), 0 0 0 10px color-mix(in srgb, var(--acc) 14%, transparent); }
+/* bubble: left-aligned at the start, right-aligned at the end, centred in between — never leaves the section */
+.hm-scale__bubble { position: absolute; bottom: 34px; left: 0; transform: translateX(calc(-1 * var(--p) * 100%)); display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 12px; border-radius: 999px; white-space: nowrap;
+  background: var(--acc); color: #fff; font-size: 0.82rem; box-shadow: 0 6px 14px -4px rgba(122, 58, 29, 0.45); }
+.hm-scale__bubble b { font-weight: 600; }
+.hm-scale__bubble i { font-style: normal; opacity: 0.85; font-size: 0.76rem; }
+.hm-scale__bubble.is-swap b, .hm-scale__bubble.is-swap i { animation: hmBubbleIn 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes hmBubbleIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.hm-scale__input { position: absolute; left: 0; right: 0; top: 34px; width: 100%; height: 36px; margin: 0; opacity: 0; cursor: grab; -webkit-appearance: none; appearance: none; background: transparent; z-index: 2; }
+.hm-scale.is-drag .hm-scale__input { cursor: grabbing; }
+.hm-scale__input::-webkit-slider-runnable-track { height: 36px; background: transparent; }
+.hm-scale__input::-moz-range-track { height: 36px; background: transparent; }
+.hm-scale__input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 36px; } /* = 2 × --r: native travel matches the drawn line */
+.hm-scale__input::-moz-range-thumb { width: 28px; height: 36px; border: 0; }
+.hm-scale:has(.hm-scale__input:focus-visible) .hm-scale__knob { box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--acc), 0 4px 10px rgba(122, 58, 29, 0.35); }
+
+.hm-scale__labels { top: 70px; height: 24px; }
+.hm-scale__label { --near: 0; position: absolute; top: 0; transform: translate(-50%, calc(var(--near) * -3px)); padding: 3px 8px; border: 0; border-radius: 999px; background: none; color: inherit; cursor: pointer; white-space: nowrap;
+  font: 500 0.8rem 'Google Sans Flex', 'Noto Sans Devanagari', sans-serif; opacity: calc(0.5 + 0.5 * var(--near)); transition: color 0.25s ease, background-color 0.25s ease; }
+.hm-scale__label:first-child { transform: translate(calc(-1 * var(--r)), calc(var(--near) * -3px)); padding-left: 0; } /* end labels flush with the section edges */
+.hm-scale__label:last-child { transform: translate(calc(-100% + var(--r)), calc(var(--near) * -3px)); padding-right: 0; }
+.hm-scale__label:hover { opacity: 1; }
+.hm-scale__label.is-on { color: var(--acc); font-weight: 600; opacity: 1; }
+.hm-scale__short { display: none; }
+.hm-scale__now { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* read out by screen readers; the bubble shows it */
+
+/* books coming in after a month change */
+.hm-card.hm-rise { animation: hmRise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes hmRise { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+html[data-theme="dark"] .hm-scale { --line: rgba(255, 230, 205, 0.14); --tick: rgba(255, 230, 205, 0.4); --acc: #f28b7d; --acc2: #e0a560; }
+html[data-theme="dark"] .hm-scale__knob { background: radial-gradient(circle at 50% 50%, #2a120c 0 4px, transparent 4.5px), linear-gradient(145deg, var(--acc2), var(--acc)); box-shadow: 0 0 0 3px #2a120c, 0 4px 12px rgba(0, 0, 0, 0.5); }
+html[data-theme="dark"] .hm-scale.is-drag .hm-scale__knob { box-shadow: 0 0 0 3px #2a120c, 0 6px 16px rgba(0, 0, 0, 0.55), 0 0 0 10px rgba(242, 139, 125, 0.16); }
+html[data-theme="dark"] .hm-scale__bubble { color: #3a0d08; box-shadow: 0 6px 14px -4px rgba(0, 0, 0, 0.6); }
+@media (max-width: 720px) {
+  .hm-scale { height: 90px; margin-bottom: 12px; }
+  .hm-scale__full { display: none; }
+  .hm-scale__short { display: inline; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-scale__knob, .hm-scale__label { transition: none; } .hm-scale__bubble.is-swap b, .hm-scale__bubble.is-swap i, .hm-card.hm-rise { animation: none; } }
+
+/* ---- desktop hero, per wireframe: big card fills the left column (full height); on the right,
+   New Releases (top) is the taller card, Events (bottom, flat colour) is the shorter one ---- */
+@media (min-width: 981px) {
+  .hm-feat { height: auto; grid-template-rows: 328px 134px; }
+  .hm-feat__card.is-big { grid-column: 1; grid-row: 1 / 3; aspect-ratio: auto; }
+  .hm-feat__card, .hm-feat__card.is-big { height: 100%; }
+  .hm-feat__card > img,
+  .hm-feat__card .hm-carousel__track,
+  .hm-carousel__slide { flex: 1 1 auto; height: auto; min-height: 0; aspect-ratio: auto; object-fit: cover; }
+  .hm-carousel__slide img { flex: 1 1 auto; width: 100%; height: 100%; min-height: 0; aspect-ratio: auto; object-fit: cover; }
+  .hm-feat__card .hm-carousel__track { display: flex; flex-direction: column; }
+  .hm-feat__cap { flex: none; padding: 10px 18px 12px; }
+  .hm-event__body { padding: 12px 18px; gap: 3px; }
+  .hm-event__tag { display: none; }
+  .hm-event__list li:not(.is-first) { display: none; }
+  .hm-event__list a { padding: 0; gap: 1px; }
+  .hm-event__list li.is-first b { font-size: 1.05rem; }
+  .hm-event__where { font-size: 0.76rem; }
+  .hm-event__desc { display: none; }
+  .hm-event__all { margin-top: 2px; }
+}
+@media (max-width: 980px) {
+  .hm-top__grid { grid-template-columns: 1fr; gap: 26px; }
+  .hm-intro { text-align: left; }
+  .hm-search { max-width: none; }
+  .hm-feat { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: none; }
+  .hm-feat > *:nth-child(1),
+  .hm-feat > *:nth-child(2),
+  .hm-feat > *:nth-child(3) { grid-area: auto; height: auto; }
+  .hm-feat__card.is-big { grid-column: 1 / -1; }
+}
+
+/* ---------- shelf rail: arrows on the shelf's own left / right edges, centred on the covers ---------- */
+.hm-rail { position: relative; }
+.hm-rail .hm-nav {
+  position: absolute; top: calc(50% - 9px); z-index: 3; transform: translateY(-50%); /* centred on the whole card (shelf has 18px bottom padding) */
+  display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border-radius: 50%;
+  border: 1px solid #e6cdae; background: #fffdfb; color: #a0361f; opacity: 1;
+  box-shadow: 0 8px 22px rgba(110, 51, 13, 0.18); transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+/* the buttons never touch the cards: they sit in side space of their own, 12px clear of the shelf */
+@media (min-width: 721px) {
+  .hm-rail { padding: 0 58px; }
+  .hm-rail .hm-nav--prev { left: 0; }
+  .hm-rail .hm-nav--next { right: 0; }
+  #hm-sec-hindi-divas .hm-rail, #hm-sec- .hm-rail { padding: 0; } /* Hindi Divas is a fixed grid on desktop — no buttons, full width */
+}
+/* wide screens have room outside the content column, so the shelf keeps its full width */
+@media (min-width: 1340px) {
+  .hm-rail { padding: 0; }
+  .hm-rail .hm-nav--prev { left: -64px; }
+  .hm-rail .hm-nav--next { right: -64px; }
+}
+.hm-rail .hm-nav:hover { background: #a0361f; color: #fff; transform: translateY(-50%) scale(1.06); }
+.hm-rail .hm-nav:focus-visible { outline: 3px solid rgba(160, 54, 31, 0.35); outline-offset: 2px; }
+.hm-rail.is-start .hm-nav--prev, .hm-rail.is-end .hm-nav--next, .hm-rail.no-scroll .hm-nav { opacity: 0; pointer-events: none; }
+html[data-theme="dark"] .hm-rail .hm-nav { background: #2a1810; border-color: rgba(255, 255, 255, 0.16); color: #ffab98; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45); }
+html[data-theme="dark"] .hm-rail .hm-nav:hover { background: #ffab98; color: #2a120a; }
+.hm-progress { display: none; }
+
+/* phones: a finger swipe — cards snap one at a time, the next card peeks in at the edge, and a small bar shows where you are */
+@media (max-width: 720px) {
+  .hm-rail .hm-nav { display: none; }
+  .hm-shelf { margin: 0 -16px; padding: 4px 16px 14px; scroll-padding: 0 16px; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
+  .hm-card { scroll-snap-stop: normal; }
+  .hm-progress { display: block; position: relative; width: 72px; height: 4px; margin: 2px auto 0; overflow: hidden; border-radius: 999px; background: rgba(160, 54, 31, 0.14); }
+  .hm-progress i { position: absolute; left: 0; top: 0; bottom: 0; width: 30%; border-radius: inherit; background: #a0361f; transition: transform 0.08s linear; }
+  html[data-theme="dark"] .hm-progress { background: rgba(255, 255, 255, 0.14); }
+  html[data-theme="dark"] .hm-progress i { background: #ffab98; }
+  .hm-rail.no-scroll .hm-progress { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .hm-rail .hm-nav, .hm-progress i { transition: none; } }
+
+
+/* the hero's soft tint starts at the very top of the page, behind the transparent navbar — no line where the
+   navbar strip ends and the hero begins (the header is sticky and 78px tall; on phones it's hidden) */
+@media (min-width: 721px) {
+  .hm-top { margin-top: -78px; border-top: 78px solid transparent; background-origin: border-box; }
+}
+
+/* small phones: the label scales with the screen so "Representative" still fits on one line of the card */
+@media (max-width: 400px) {
+  .hm-tile { font-size: min(0.8rem, 3.2vw); }
+  .hm-tile__ic { padding: 6px 4px; }
+}
+
+/* collection tiles, round 3 (user): no borders, a shadow that lifts the card off the page, and easier-to-read names —
+   darker, larger text with a soft halo in the card colour so the motif never runs through the letters */
+.hm-tile__ic { border: 0; box-shadow: 0 1px 2px rgba(122, 58, 29, 0.08), 0 6px 14px -4px rgba(122, 58, 29, 0.16), 0 18px 34px -12px rgba(122, 58, 29, 0.32); }
+.hm-tile__ic::before { content: none; }
+.hm-tile__motif { opacity: 0.24; }
+/* (removed: the lattice motif was held at 15% opacity, so "Representative Poem" looked blank on the light theme until hovered) */
+.hm-tile:hover .hm-tile__motif, .hm-tile:focus-visible .hm-tile__motif { opacity: 0.38; }
+.hm-tile:hover .hm-tile__ic, .hm-tile:focus-visible .hm-tile__ic { box-shadow: 0 2px 4px rgba(122, 58, 29, 0.1), 0 10px 20px -6px rgba(122, 58, 29, 0.22), 0 26px 44px -14px rgba(122, 58, 29, 0.42); }
+.hm-tile { color: #4e1209; font-size: 1.06rem; }
+.hm-tile__label { font-weight: 600; line-height: 1.25; text-shadow: 0 0 6px #f6e4d0, 0 0 14px #f6e4d0, 0 0 2px #f6e4d0; }
+html[data-theme="dark"] .hm-tile { color: #fff3e4; }
+html[data-theme="dark"] .hm-tile__ic { border: 0; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 18px -6px rgba(0, 0, 0, 0.6), 0 20px 38px -14px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 220, 170, 0.08); }
+html[data-theme="dark"] .hm-tile:hover .hm-tile__ic { box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45), 0 12px 24px -8px rgba(0, 0, 0, 0.7), 0 28px 48px -16px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 220, 170, 0.1); }
+html[data-theme="dark"] .hm-tile__label { text-shadow: 0 0 6px #2e120b, 0 0 14px #2e120b, 0 0 2px #2e120b; }
+@media (max-width: 720px) { .hm-tile { font-size: 0.86rem; } }
+@media (max-width: 400px) { .hm-tile { font-size: min(0.84rem, 3.3vw); } }
+/* the next section's background used to paint over the tiles' shadow — keep the tile row above it, with room for the shadow */
+.hm-tiles { position: relative; z-index: 1; padding-bottom: 22px; }
+
+/* ---- month timeline: more motion + any number of months ---- */
+/* bubble tilts with the drag (--tilt from home.js) */
+.hm-scale__bubble { --tilt: 0deg; transform-origin: calc(var(--p) * 100%) 120%; transform: translateX(calc(-1 * var(--p) * 100%)) rotate(var(--tilt)); }
+.hm-scale { --tilt: 0deg; }
+.hm-scale.is-drag .hm-scale__bubble { scale: 1.06; }
+.hm-scale__bubble { transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1); }
+/* idle breathing ring around the handle */
+.hm-scale__knob::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid var(--acc); opacity: 0; animation: hmBreathe 2.6s ease-out infinite; }
+.hm-scale.is-drag .hm-scale__knob::after { animation: none; }
+@keyframes hmBreathe { 0% { transform: scale(1); opacity: 0.45; } 70%, 100% { transform: scale(1.9); opacity: 0; } }
+/* ripple on each snap */
+.hm-scale__ripple { position: absolute; inset: 0; border-radius: 50%; background: var(--acc); opacity: 0; pointer-events: none; }
+.hm-scale__knob.is-snap .hm-scale__ripple { animation: hmRipple 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes hmRipple { from { transform: scale(1); opacity: 0.35; } to { transform: scale(3.2); opacity: 0; } }
+/* shimmer along the filled line while dragging */
+.hm-scale__fill::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent 0 40%, rgba(255, 255, 255, 0.75) 50%, transparent 60% 100%); background-size: 250% 100%; opacity: 0; transition: opacity 0.3s; }
+.hm-scale.is-drag .hm-scale__fill::after { opacity: 1; animation: hmShimmer 1.1s linear infinite; }
+@keyframes hmShimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+/* selected month: a small dot grows under its label */
+.hm-scale__label::after { content: ""; position: absolute; left: 50%; bottom: -3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: var(--acc); transform: scale(0); transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.hm-scale__label:first-child::after { left: calc(var(--r)); }
+.hm-scale__label:last-child::after { left: auto; right: calc(var(--r) - 2px); }
+.hm-scale__label.is-on::after { transform: scale(1); }
+/* months with no books: greyed, and the handle skips them */
+.hm-scale__label.is-empty { opacity: 0.28; cursor: default; pointer-events: none; }
+.hm-scale__label.is-thin { visibility: hidden; }
+/* entrance: the line draws in, ticks rise in a wave, labels follow, the handle drops in */
+.hm-scale__line { transition: clip-path 0.9s cubic-bezier(0.65, 0, 0.35, 1); clip-path: inset(0 0 0 0); }
+.hm-scale.is-pre .hm-scale__line { clip-path: inset(0 100% 0 0); }
+.hm-scale__tick { transition: opacity 0.4s ease, translate 0.5s cubic-bezier(0.34, 1.56, 0.64, 1); transition-delay: calc(var(--d) * 14ms); }
+.hm-scale.is-pre .hm-scale__tick { opacity: 0; translate: 0 8px; }
+.hm-scale__labels .hm-scale__label { transition: opacity 0.45s ease, color 0.25s ease, background-color 0.25s ease, translate 0.5s ease; transition-delay: calc(300ms + var(--d) * 70ms), 0s, 0s, calc(300ms + var(--d) * 70ms); }
+.hm-scale.is-pre .hm-scale__label { opacity: 0; translate: 0 6px; }
+.hm-scale__handle { transition: opacity 0.4s ease 0.5s, translate 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s; }
+.hm-scale.is-pre .hm-scale__handle { opacity: 0; translate: 0 -18px; }
+/* books leaving the shelf */
+.hm-card.hm-fall { animation: hmFall 0.17s ease-in both; }
+@keyframes hmFall { to { opacity: 0; transform: translateY(8px) scale(0.97); } }
+@media (prefers-reduced-motion: reduce) {
+  .hm-scale__knob::after, .hm-scale__fill::after, .hm-scale.is-drag .hm-scale__fill::after { animation: none; display: none; }
+  .hm-scale__line, .hm-scale__tick, .hm-scale__labels .hm-scale__label, .hm-scale__handle, .hm-scale__bubble { transition: none; }
+  .hm-card.hm-fall { animation: none; }
+}
+
+/* Bestsellers (user): the tint no longer runs edge to edge — it's a rounded panel that ends just past the cards
+   with clean breathing room away from the shelf arrows on both sides; beyond it the page keeps its normal background.
+   --wp = the content column's side padding, --rp = the shelf's arrow gutter at that width. */
+#hm-sec-bestsellers, html[data-theme="dark"] #hm-sec-bestsellers { background: none; }
+#hm-sec-bestsellers .hm-wrap { --wp: 28px; --rp: 0px; position: relative; isolation: isolate; }
+#hm-sec-bestsellers .hm-wrap::before {
+  content: ""; position: absolute; z-index: -1; top: -26px; bottom: -22px;
+  left: max(6px, calc(var(--wp) + var(--rp) + 6px)); right: max(6px, calc(var(--wp) + var(--rp) + 6px));
+  border-radius: 24px; background: rgba(160, 54, 31, 0.09);
+}
+#hm-sec-bestsellers .hm-head { position: relative; }
+html[data-theme="dark"] #hm-sec-bestsellers .hm-wrap::before { background: rgba(217, 45, 32, 0.1); }
+@media (min-width: 1340px) {
+  #hm-sec-bestsellers .hm-wrap::before {
+    left: calc(var(--wp) + 12px); right: calc(var(--wp) + 12px);
+  }
+}
+@media (min-width: 721px) and (max-width: 1339px) {
+  #hm-sec-bestsellers .hm-wrap { --rp: 58px; }
+  #hm-sec-bestsellers .hm-head { margin-left: 58px; margin-right: 58px; }
+  #hm-sec-bestsellers .hm-wrap::before {
+    left: calc(var(--wp) + var(--rp) - 4px); right: calc(var(--wp) + var(--rp) - 4px);
+  }
+}
+@media (max-width: 720px) {
+  #hm-sec-bestsellers .hm-wrap { --wp: 16px; }
+  #hm-sec-bestsellers .hm-wrap::before {
+    top: -20px; left: 6px; right: 6px; border-radius: 18px;
+  }
+}
+/* dark theme: the hero's glow must start behind the nav too — the dark `background:` shorthand above resets
+   background-origin, which left a visible band under the nav */
+@media (min-width: 721px) { html[data-theme] .hm-top { background-origin: border-box; } }
+
+/* home search: a drawn arrow in the round button (user) */
+.hm-search button[type="submit"] { display: grid; place-items: center; font-size: 0; }
+.hm-search .hm-search__go { width: 20px; height: 20px; opacity: 1; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease; }
+.hm-search button[type="submit"]:hover .hm-search__go { transform: translateX(2px); }
+
+/* ---------- the six collection tiles (user): no shadow; the motif SVG fills the top with animations on all cards,
+   the name sits in a bar underneath with an arrow on the right ---------- */
+.hm-tile { display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: #fff7ec; border: 1px solid #ecd3bb; box-shadow: none; color: #4e1209; font-size: 0.95rem; transition: border-color 0.25s ease, transform 0.25s ease; text-decoration: none; }
+.hm-tile:hover, .hm-tile:focus-visible { border-color: #a0361f; transform: translateY(-3px); outline: none; }
+.hm-tile__pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 1.35 / 1;
+  overflow: hidden;
+  position: relative;
+  background: radial-gradient(110% 90% at 50% 50%, #fffaf2, #f5e4d2);
+  border-bottom: 1px solid #ecd3bb;
+}
+.hm-tile__motif {
+  width: 62%;
+  height: 62%;
+  color: #b5562e;
+  opacity: 0.8;
+  transform-origin: center center;
+  transition: opacity 0.3s ease, transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.hm-tile:hover .hm-tile__motif { opacity: 1; }
+
+/* Continuous & distinct animations on ALL 6 cards when hovered */
+@keyframes tileSpin { to { transform: rotate(360deg) scale(1.1); } }
+@keyframes tileSway { 0%, 100% { transform: rotate(0deg) scale(1.1); } 25% { transform: rotate(-10deg) scale(1.12); } 75% { transform: rotate(10deg) scale(1.12); } }
+@keyframes tileFloat { 0%, 100% { transform: translateY(0) scale(1.1); } 50% { transform: translateY(-5px) scale(1.14); } }
+@keyframes tilePulse { 0%, 100% { transform: scale(1.06); } 50% { transform: scale(1.16); } }
+@keyframes tileToran { 0%, 100% { transform: translateY(0) scale(1.06); } 50% { transform: translateY(4px) scale(1.1); } }
+
+.hm-tile--1:hover .hm-tile__motif { animation: tileSpin 8s linear infinite; }
+.hm-tile--2:hover .hm-tile__motif { animation: tileSway 2.5s ease-in-out infinite; }
+.hm-tile--3:hover .hm-tile__motif { animation: tileFloat 2s ease-in-out infinite; }
+.hm-tile--4:hover .hm-tile__motif { animation: tilePulse 2.5s ease-in-out infinite; }
+.hm-tile--5:hover .hm-tile__motif { animation: tileSpin 12s linear infinite reverse; }
+.hm-tile--6:hover .hm-tile__motif { animation: tileToran 2s ease-in-out infinite; }
+
+.hm-tile__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px 11px; }
+.hm-tile__bar .hm-tile__label { display: flex; flex-direction: column; align-items: flex-start; width: auto; min-width: 0; text-align: left; line-height: 1.22; font-weight: 600; text-shadow: none; }
+.hm-tile__bar .hm-tile__label span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hm-tile__go { flex: none; width: 28px; height: 28px; padding: 6px; box-sizing: border-box; border-radius: 50%; background: #a0361f; fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.2s ease, background-color 0.2s ease; }
+.hm-tile:hover .hm-tile__go { transform: translateX(3px); background: #8a2a17; }
+
+html[data-theme="dark"] .hm-tile { background: #26120c; border-color: rgba(255, 220, 180, 0.18); color: #fbe9d6; }
+html[data-theme="dark"] .hm-tile:hover { border-color: #f28b7d; }
+html[data-theme="dark"] .hm-tile__pic { background: radial-gradient(110% 90% at 50% 50%, #3a1610, #220c07); border-bottom-color: rgba(255, 220, 180, 0.18); }
+html[data-theme="dark"] .hm-tile__motif { color: #f28b7d; }
+html[data-theme="dark"] .hm-tile__bar .hm-tile__label { text-shadow: none; }
+html[data-theme="dark"] .hm-tile__go { background: #f28b7d; stroke: #3a0d08; }
+html[data-theme="dark"] .hm-tile:hover .hm-tile__go { background: #ff9d89; }
+.hm-tiles { padding-bottom: 8px; }
+@media (max-width: 720px) {
+  /* phones: three narrow tiles per row — smaller type and arrow so "Representative" fits */
+  .hm-tile { font-size: min(0.68rem, 2.75vw); border-radius: 12px; }
+  .hm-tile__pic { aspect-ratio: 1.25 / 1; }
+  .hm-tile__bar { padding: 6px 6px 7px; gap: 3px; }
+  .hm-tile__go { width: 18px; height: 18px; padding: 4px; }
+}
+@media (max-width: 400px) { .hm-tile { font-size: min(0.65rem, 2.7vw); } .hm-tile__go { width: 18px; height: 18px; padding: 4px; } }
+@media (prefers-reduced-motion: reduce) { .hm-tile, .hm-tile__motif, .hm-tile__go { transition: none; animation: none !important; } .hm-tile:hover { transform: none; } }
+
+
+/* ---------- Bestsellers panel, round 2 (user): stands out more in both themes, and lines up with the cards ----------
+   Large screens: a rounded panel exactly as wide as the content column (the same edges as every other shelf), with the
+   heading and the books padded inside it. Phones: a full-width band, because the shelf scrolls edge to edge there. */
+#hm-sec-bestsellers { padding-top: 62px; padding-bottom: 46px; }
+#hm-sec-bestsellers .hm-wrap::before, html[data-theme="dark"] #hm-sec-bestsellers .hm-wrap::before {
+  left: var(--wp); right: var(--wp); top: -28px; bottom: -26px; border-radius: 26px;
+  background: linear-gradient(135deg, #f6d9c2, #f3c9a8 55%, #f0b98f); border: 1px solid #e6a57e; box-shadow: 0 18px 40px -22px rgba(160, 54, 31, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+html[data-theme="dark"] #hm-sec-bestsellers .hm-wrap::before { background: linear-gradient(135deg, #4a1a10, #5c2114 55%, #6b2716); border-color: rgba(242, 139, 125, 0.4); box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(255, 200, 170, 0.12); }
+#hm-sec-bestsellers .hm-eyebrow { color: #8a2c18; } html[data-theme="dark"] #hm-sec-bestsellers .hm-eyebrow { color: #ffc2a8; }
+@media (min-width: 721px) {
+  #hm-sec-bestsellers .hm-head, #hm-sec-bestsellers .hm-head[class] { margin-left: 24px; margin-right: 24px; }
+  #hm-sec-bestsellers .hm-rail, #hm-sec-bestsellers .hm-progress { margin-left: 24px; margin-right: 24px; }
+}
+@media (min-width: 1340px) { #hm-sec-bestsellers .hm-rail .hm-nav--prev { left: -47px; } #hm-sec-bestsellers .hm-rail .hm-nav--next { right: -47px; } } /* arrows sit on the panel's edge */
+@media (max-width: 720px) {
+  #hm-sec-bestsellers { padding-top: 46px; padding-bottom: 30px; }
+  #hm-sec-bestsellers .hm-wrap::before, html[data-theme="dark"] #hm-sec-bestsellers .hm-wrap::before { left: 0; right: 0; top: -22px; bottom: -16px; border-radius: 0; border-left: 0; border-right: 0; }
+}
+
+/* the six collection tiles (user): each motif is drawn large and anchored to the frame's top-left corner, so only
+   its top-left part shows (the rest runs off the right and bottom); the hover movement is slight — a slow drift,
+   no spinning or bouncing */
+.hm-tile__pic { display: block; }
+.hm-tile__motif, html[data-theme="dark"] .hm-tile__motif { position: absolute; left: 6%; top: 8%; width: 118%; height: auto; aspect-ratio: 1; opacity: 0.7; transform: none; transform-origin: 30% 30%;
+  transition: transform 1.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease; }
+.hm-tile--1:hover .hm-tile__motif, .hm-tile--2:hover .hm-tile__motif, .hm-tile--3:hover .hm-tile__motif,
+.hm-tile--4:hover .hm-tile__motif, .hm-tile--5:hover .hm-tile__motif, .hm-tile--6:hover .hm-tile__motif,
+.hm-tile:focus-visible .hm-tile__motif { animation: none; opacity: 0.9; transform: translate(-2.5%, -2.5%) scale(1.04); }
+.hm-tile--1:hover .hm-tile__motif, .hm-tile--5:hover .hm-tile__motif { transform: translate(-2%, -2%) scale(1.04) rotate(4deg); } /* the two round motifs turn a touch */
+.hm-tile, .hm-tile:hover, .hm-tile:focus-visible { transition: border-color 0.3s ease, transform 0.4s ease; }
+.hm-tile:hover, .hm-tile:focus-visible { transform: translateY(-2px); }
+.hm-tile__go { transition: transform 0.4s ease, background-color 0.3s ease; }
+.hm-tile:hover .hm-tile__go { transform: translateX(2px); }
+@media (prefers-reduced-motion: reduce) { .hm-tile__motif { transition: none; } .hm-tile:hover .hm-tile__motif { transform: none; } }
+
+/* shelves line up with the nav (user): on wide screens the shelf is exactly as wide as the nav pill, and five cards
+   fill it edge to edge — the first card starts on the nav's left edge and the fifth ends on its right edge
+   (before, fixed 230px cards stopped 10px short). The Hindi Divas grid loses its 2px side padding for the same reason. */
+@media (min-width: 1340px) {
+  .hm-shelf, #hm-sec-hindi-divas .hm-shelf, #hm-sec- .hm-shelf { padding-left: 0; padding-right: 0; }
+  .hm-shelf { grid-auto-columns: calc((100% - 64px) / 5); }
+  .hm-all { margin-right: 0; } /* "View all" ends on the same edge */
+}
+
+/* Bestsellers arrows sit clear of the coloured panel (user): 8px outside its edge instead of straddling it */
+@media (min-width: 1340px) { #hm-sec-bestsellers .hm-rail .hm-nav--prev { left: -78px; } #hm-sec-bestsellers .hm-rail .hm-nav--next { right: -78px; } }
+/* 1340–1351px: the other shelves' arrows come in 6px so they don't push the page 6px wider than the screen */
+@media (min-width: 1340px) and (max-width: 1351px) { .hm-rail .hm-nav--prev { left: -58px; } .hm-rail .hm-nav--next { right: -58px; } }
+
+/* hero (home/hero.css): the sticky navbar is transparent on the home page, so give the strip behind it the hero's
+   own colour, and keep hero + navbar inside one screen */
+html body.home-page.hp { background: var(--hv-page); }
+/* from 768px (where the hero switches to its desktop row), not 721px: between 721 and 767 the hero is still the phone layout */
+@media (min-width: 768px) { .home-page .hv { min-height: calc(100svh - 68px); padding-top: 24px; } }
+/* phone Kitab Dost size / position and his speech bubble: see the phone block in home/hero.css */
+/* bigger Kitab Dost: widen the middle column of the slab row (was 1.15fr in home/hero.css) */
+@media (min-width: 768px) { .home-page .hv-row { grid-template-columns: 1.32fr 1fr 1.45fr 1fr 1.32fr; } }
