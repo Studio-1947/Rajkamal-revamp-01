@@ -1,0 +1,48 @@
+# Next.js migration
+
+The site is moving from static HTML to **Next.js (App Router) + React + TypeScript**, one page at a time.
+
+## Where things are
+
+| Path | What |
+| --- | --- |
+| `src/app/(home)/` | The homepage (`/`), in React. Its own root layout, because the CSS keys off per-page `body` classes (`hp home-page`). |
+| `src/components/site/` | Header, footer, `SiteChrome` (header / footer behaviour), `LegacyScripts` (static-site scripts still in use). |
+| `src/components/home/` | Hero, collection tiles, shelves, month timeline. |
+| `src/components/books/` | Book card, its cover image and its cart / wishlist buttons. |
+| `src/lib/` | Data types, the homepage view data, formatting and month helpers. |
+| `public/` | **The static site, unchanged.** Every page not yet ported is still `public/<page>/index.html`, plus all CSS, images and scripts. |
+
+## How unported pages keep working
+
+`next.config.ts` has a **fallback rewrite**: `/about/` → `/about/index.html`. It only runs when no React route matches, so a page switches to React as soon as it has a route in `src/app`. The old redirects from `vercel.json` (`/home`, `/kt`, …) are in `next.config.ts` too.
+
+## Things to know
+
+- **CSS is the static site's, unchanged**, linked from `public/` in the layout (same `?v=` numbers as the static pages). Don't import it through Next, or its relative `url()`s break.
+- **Data still lives in `public/books/*.js` and `public/home/home-data.js`** (they set `window` globals for the static pages). `src/lib/legacy-data.ts` reads those same files on the server, so there's one copy. Once every page is ported, turn them into TS modules.
+- **Header and footer are static markup on purpose.** `public/kt/mobile-nav.js` (phone menu, tab bar, cart / wishlist store `window.RKStore`) and `all-books.js` still change them after load, so React must not re-render them. `SiteChrome` toggles classes instead of using state. Porting those two scripts is its own phase.
+- **Links are plain `<a>`**, not `next/link`: most targets are still static pages. Switch to `Link` once both ends are React.
+- The homepage is static and **rebuilt daily** (`revalidate = 86400`), because a release month without a year ("December") is placed relative to today.
+
+## Porting a page
+
+1. Read `public/<page>/index.html` and its script.
+2. Add `src/app/(<group>)/<page>/page.tsx` (plus a layout with that page's `body` classes and stylesheets if no group fits).
+3. Reuse `SiteHeader`, `SiteFooter`, `SiteChrome`, `LegacyScripts` and `BookCard`.
+4. Delete `public/<page>/index.html` and the page's own script. Keep its CSS and images, which other pages may use.
+5. `npm run typecheck && npm run lint && npm run build`, then compare the page with the static version on desktop and phone.
+
+## Commands
+
+```sh
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start
+npm run typecheck
+npm run lint
+```
+
+## Deploying
+
+Vercel must build this as a **Next.js** project. Before merging into `main`, check in Vercel → Project → Settings → Build & Deployment that **Framework Preset = Next.js** (with no custom output directory). A project set up for the static site may still say "Other", which would deploy the wrong thing.

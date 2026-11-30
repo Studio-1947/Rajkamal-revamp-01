@@ -1,0 +1,99 @@
+"use client";
+
+import { useEffect } from "react";
+
+/* Behaviour for the static header and footer (was the inline <script> blocks of the old index.html).
+   It toggles classes on their DOM nodes instead of re-rendering them, because public/kt/mobile-nav.js also
+   changes that markup after load and a React re-render would undo its changes. */
+export function SiteChrome() {
+  useEffect(() => {
+    const off: Array<() => void> = [];
+    const on = <K extends keyof WindowEventMap>(t: Window, type: K, fn: (e: WindowEventMap[K]) => void) => {
+      t.addEventListener(type, fn, { passive: true });
+      off.push(() => t.removeEventListener(type, fn));
+    };
+
+    /* header: "scrolled" state, with a little hysteresis so it doesn't flicker at the threshold */
+    const header = document.getElementById("siteHeader");
+    if (header) {
+      let scrolled = false;
+      const sync = () => {
+        const y = window.scrollY;
+        if (!scrolled && y > 40) scrolled = true;
+        else if (scrolled && y < 8) scrolled = false;
+        header.classList.toggle("scrolled", scrolled);
+      };
+      sync();
+      on(window, "scroll", sync);
+    }
+
+    /* header search: the rolling "Search by Books / Authors / Publishers" hint hides while typing */
+    const input = document.getElementById("searchInput") as HTMLInputElement | null;
+    const hint = document.getElementById("searchScrollText");
+    if (input && hint) {
+      const sync = () => {
+        hint.style.opacity = document.activeElement === input || input.value.length > 0 ? "0" : "1";
+      };
+      for (const t of ["focus", "blur", "input"] as const) {
+        input.addEventListener(t, sync);
+        off.push(() => input.removeEventListener(t, sync));
+      }
+    }
+
+    /* scroll-to-top: laptops show it after the first scroll; phones only at the very end of the footer */
+    const top = document.querySelector<HTMLButtonElement>(".scroll-top");
+    if (top) {
+      const phone = window.matchMedia("(max-width: 720px)");
+      const sync = () => {
+        const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24;
+        top.classList.toggle("visible", phone.matches ? atEnd : window.scrollY > 30);
+      };
+      const click = () => window.scrollTo({ top: 0, behavior: "smooth" });
+      top.addEventListener("click", click);
+      off.push(() => top.removeEventListener("click", click));
+      sync();
+      on(window, "scroll", sync);
+      on(window, "resize", sync);
+    }
+
+    /* theme toggle: light / dark, remembered in localStorage (the pre-paint script in the layout applies it) */
+    const themeBtn = document.getElementById("themeToggle");
+    if (themeBtn) {
+      const root = document.documentElement;
+      const sync = () => {
+        const dark = root.getAttribute("data-theme") !== "light";
+        document.querySelectorAll<HTMLImageElement>(".logo img").forEach((img) => {
+          const src = img.getAttribute("src") ?? "";
+          img.src = src.replace(/rkp-(logo|favicon)(-dark)?\.svg/, `rkp-$1${dark ? "-dark" : ""}.svg`);
+        });
+        themeBtn.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+        themeBtn.title = dark ? "Light theme" : "Dark theme";
+      };
+      const click = () => {
+        const next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+        root.setAttribute("data-theme", next);
+        try {
+          localStorage.setItem("rk-theme", next);
+        } catch {
+          /* private mode: the choice just isn't remembered */
+        }
+        sync();
+      };
+      themeBtn.addEventListener("click", click);
+      off.push(() => themeBtn.removeEventListener("click", click));
+      sync();
+    }
+
+    /* footer newsletter form: not connected to a service yet, so it must not navigate */
+    const news = document.querySelector<HTMLFormElement>(".newsletter-form");
+    if (news) {
+      const submit = (e: SubmitEvent) => e.preventDefault();
+      news.addEventListener("submit", submit);
+      off.push(() => news.removeEventListener("submit", submit));
+    }
+
+    return () => off.forEach((f) => f());
+  }, []);
+
+  return null;
+}

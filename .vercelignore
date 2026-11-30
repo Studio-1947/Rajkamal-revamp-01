@@ -1,10 +1,10 @@
 # dev-only files — not part of the site
 .vscode
 .freebuff
-forms/_build.py
-forms/_check.js
-forms/_frags
+public/forms/_build.py
+public/forms/_check.js
+public/forms/_frags
 PAGES-PLAN.md
-authors/photos/original
+public/authors/photos/original
 tools
 author-photos-original
